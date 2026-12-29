@@ -658,10 +658,30 @@ func _schedule_neighbors(p: Vector3i) -> void:
 			var below := get_block(q.x, q.y - 1, q.z)
 			if Registry.solid[below] == 0 or Registry.liquid[below] != 0:
 				_break_unsupported(q, b)
+		elif Registry.block(b).has("attach") and not attached_ok(q, b):
+			_break_unsupported(q, b)
+
+
+## Ladders and vines need the wall behind them; a vine may instead hang
+## from the vine (or the block) right above it.
+func attached_ok(q: Vector3i, b: int) -> bool:
+	var info := Registry.block(b)
+	var att: Array = info.get("attach", [])
+	if att.size() < 3:
+		return true
+	var w := get_block(q.x + int(att[0]), q.y + int(att[1]), q.z + int(att[2]))
+	if Registry.solid[w] != 0 and Registry.liquid[w] == 0:
+		return true
+	if info.get("hangs", false):
+		var up := get_block(q.x, q.y + 1, q.z)
+		if Registry.block(up).get("hangs", false) or (Registry.solid[up] != 0 and Registry.liquid[up] == 0):
+			return true
+	return false
 
 
 func _break_unsupported(q: Vector3i, b: int) -> void:
-	set_block(q.x, q.y, q.z, 0, true, false)
+	# vines below a broken vine lose their hold too, so let the update run on
+	set_block(q.x, q.y, q.z, 0, true, Registry.block(b).get("hangs", false))
 	var gm := get_parent()
 	if gm and gm.has_method("drop_block_items"):
 		gm.drop_block_items(q, b, "")
@@ -1052,7 +1072,6 @@ func _process_gravity() -> void:
 func _random_ticks() -> void:
 	var GRASS := Registry.id_of("grass")
 	var DIRT := Registry.id_of("dirt")
-	var SAPLING := Registry.id_of("oak_sapling")
 	var FARMLAND := Registry.id_of("farmland")
 	var CACTUS := Registry.id_of("cactus")
 	var w0 := Registry.id_of("wheat_0")
@@ -1079,7 +1098,7 @@ func _random_ticks() -> void:
 						if b >= w0 and b < w3:
 							if get_block(wx, y - 1, wz) == FARMLAND and _rng.randf() < 0.35 * growth_boost:
 								set_block(wx, y, wz, b + 1)
-						elif b == SAPLING:
+						elif Registry.block(b).get("sapling", false):
 							if _rng.randf() < 0.12:
 								_grow_tree(Vector3i(wx, y, wz))
 						elif b == GRASS:
@@ -1096,6 +1115,8 @@ func _random_ticks() -> void:
 
 
 func _grow_tree(p: Vector3i) -> bool:
+	if Registry.block(get_block_v(p)).get("tree", "oak") == "jungle":
+		return _grow_jungle_tree(p)
 	var h := 4 + _rng.randi_range(0, 2)
 	for k in range(1, h + 2):
 		var b := get_block(p.x, p.y + k, p.z)
@@ -1118,6 +1139,44 @@ func _grow_tree(p: Vector3i) -> bool:
 	return true
 
 
+## Jungle tree from a sapling: tall trunk, wide canopy, vines hanging from it.
+func _grow_jungle_tree(p: Vector3i) -> bool:
+	var h := 6 + _rng.randi_range(0, 3)
+	for k in range(1, h + 2):
+		var b := get_block(p.x, p.y + k, p.z)
+		if b != 0 and Registry.replaceable[b] == 0:
+			return false
+	var LOG := Registry.id_of("jungle_log")
+	var LEAF := Registry.id_of("jungle_leaves")
+	var top := p.y + h
+	for yy in range(top - 2, top + 2):
+		var rr := 3 if yy < top - 1 else (2 if yy < top + 1 else 1)
+		for dz in range(-rr, rr + 1):
+			for dx in range(-rr, rr + 1):
+				if absi(dx) == rr and absi(dz) == rr:
+					continue
+				var b := get_block(p.x + dx, yy, p.z + dz)
+				if b == 0 or Registry.replaceable[b] != 0:
+					set_block(p.x + dx, yy, p.z + dz, LEAF)
+	for k in h:
+		set_block(p.x, p.y + k, p.z, LOG)
+	# vines down the outside of the canopy
+	var sides := [[Vector3i(0, 0, 1), "vine_n"], [Vector3i(-1, 0, 0), "vine_e"], [Vector3i(0, 0, -1), "vine_s"], [Vector3i(1, 0, 0), "vine_w"]]
+	for i in 6:
+		var s: Array = sides[_rng.randi_range(0, 3)]
+		var d: Vector3i = s[0]
+		var along := _rng.randi_range(-2, 2)
+		var q := Vector3i(p.x + d.x * 4 + absi(d.z) * along, top - 2, p.z + d.z * 4 + absi(d.x) * along)
+		if get_block(q.x - d.x, q.y, q.z - d.z) != LEAF:
+			continue
+		var vid := Registry.id_of(s[1])
+		for k in _rng.randi_range(2, 5):
+			if get_block(q.x, q.y - k, q.z) != 0:
+				break
+			set_block(q.x, q.y - k, q.z, vid)
+	return true
+
+
 func bone_meal(p: Vector3i) -> bool:
 	var b := get_block_v(p)
 	var w0 := Registry.id_of("wheat_0")
@@ -1125,7 +1184,7 @@ func bone_meal(p: Vector3i) -> bool:
 	if b >= w0 and b < w3:
 		set_block(p.x, p.y, p.z, mini(w3, b + _rng.randi_range(1, 2)))
 		return true
-	if b == Registry.id_of("oak_sapling"):
+	if Registry.block(b).get("sapling", false):
 		return _grow_tree(p)
 	if b == Registry.id_of("grass"):
 		for n in 8:

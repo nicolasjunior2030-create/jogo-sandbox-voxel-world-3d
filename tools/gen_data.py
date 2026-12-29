@@ -153,9 +153,11 @@ for axis in ("x", "z"):
 B(78, "fence", "Cerca", "oak_planks", render="fence", boxes=[[6, 0, 6, 10, 16, 10]], opaque=False, hardness=2.0, tool="axe",
   sound="wood", fence=True, collision_height=24, sky_block=False, fuel=15)
 lad = {"n": [[0, 0, 0, 16, 16, 2]], "e": [[14, 0, 0, 16, 16, 16]], "s": [[0, 0, 14, 16, 16, 16]], "w": [[0, 0, 0, 2, 16, 16]]}
+# where the wall that holds a ladder or a vine is (the block breaks when it goes)
+WALL = {"n": [0, 0, -1], "e": [1, 0, 0], "s": [0, 0, 1], "w": [-1, 0, 0]}
 for i, f_ in enumerate("nesw"):
     B(79 + i, f"ladder_{f_}", "Escada de Mão", "ladder", render="box", boxes=lad[f_], opaque=False, hardness=0.4, tool="axe",
-      climbable=True, drops="ladder", item=False, sound="wood", sky_block=False, two_sided=True)
+      climbable=True, drops="ladder", item=False, sound="wood", sky_block=False, two_sided=True, attach=WALL[f_])
 # stairs: facing = direction of the tall back half
 st_boxes = {
     "n": [[0, 0, 0, 16, 8, 16], [0, 8, 0, 16, 16, 8]],
@@ -221,6 +223,27 @@ B(121, "mystic_altar", "Altar Místico", cube("crystal_block", "portal_frame"), 
 
 B(122, "spawner", "Gerador de Monstros", "spawner", render="cutout", opaque=False, hardness=5.0, tool="pickaxe",
   tool_level=0, drops="", sound="metal", item=False, sky_block=False)
+# jungle
+B(123, "jungle_log", "Tronco da Selva", cube("jungle_log_top", "jungle_log_side"), hardness=2.0, tool="axe", sound="wood",
+  fuel=15)
+B(124, "jungle_leaves", "Folhas da Selva", "jungle_leaves", render="cutout", opaque=False, hardness=0.2, tool="shears",
+  sound="grass", tint="all", sky_block=False,
+  drops=[{"item": "jungle_sapling", "chance": 0.04}, {"item": "stick", "chance": 0.03}])
+B(125, "jungle_planks", "Tábuas da Selva", "jungle_planks", hardness=2.0, tool="axe", sound="wood", fuel=15)
+B(126, "jungle_sapling", "Muda da Selva", "jungle_sapling", render="cross", solid=False, opaque=False, hardness=0,
+  sound="grass", sky_block=False, sapling=True, tree="jungle")
+vine_boxes = {"n": [[0, 0, 0, 16, 16, 1]], "e": [[15, 0, 0, 16, 16, 16]], "s": [[0, 0, 15, 16, 16, 16]],
+              "w": [[0, 0, 0, 1, 16, 16]]}
+for i, f_ in enumerate("nesw"):
+    B(127 + i, f"vine_{f_}", "Cipó", "vine", render="box", boxes=vine_boxes[f_], solid=False, opaque=False, hardness=0.2,
+      tool="shears", climbable=True, replaceable=True, tint="all", drops="", shear_drop="vine", item=False,
+      sound="grass", sky_block=False, two_sided=True, attach=WALL[f_], hangs=True)
+B(131, "melon", "Melancia", cube("melon_top", "melon_side"), hardness=1.0, tool="axe", sound="wood",
+  drops=[{"item": "melon_slice", "count": [3, 7]}])
+B(132, "mossy_stone_bricks", "Tijolos de Pedra Musgosos", "mossy_stone_bricks", hardness=1.5, tool="pickaxe",
+  tool_level=0, sound=STONE_SND)
+B(133, "cracked_stone_bricks", "Tijolos de Pedra Rachados", "cracked_stone_bricks", hardness=1.5, tool="pickaxe",
+  tool_level=0, sound=STONE_SND)
 
 # icon specs for the texture tool
 icon_specs = {}
@@ -251,6 +274,7 @@ icon_specs["oak_door"] = {"kind": "sprite", "tex": "door_oak_top"}
 icon_specs["oak_stairs"] = {"kind": "cube", "top": "oak_planks", "side": "oak_planks"}
 icon_specs["cobblestone_stairs"] = {"kind": "cube", "top": "cobblestone", "side": "cobblestone"}
 icon_specs["lumen_crystal"] = {"kind": "cube", "top": "lumen_crystal", "side": "lumen_crystal"}
+icon_specs["vine"] = {"kind": "sprite", "tex": "vine", "tint": "grass"}
 
 # ------------------------------------------------------------------ items
 items = []
@@ -286,7 +310,8 @@ FOOD = [("apple", "Maçã", 4, 2.4), ("golden_apple", "Maçã Dourada", 4, 9.6),
         ("cooked_chicken", "Frango Assado", 6, 7.2), ("raw_mutton", "Carneiro Cru", 2, 1.2),
         ("cooked_mutton", "Carneiro Assado", 6, 9.6), ("raw_rabbit", "Coelho Cru", 3, 1.8),
         ("cooked_rabbit", "Coelho Assado", 5, 6.0), ("raw_fish", "Peixe Cru", 2, 0.4), ("cooked_fish", "Peixe Assado", 5, 6.0),
-        ("sweet_berries", "Frutas Silvestres", 2, 0.4), ("mushroom_stew", "Ensopado de Cogumelos", 6, 7.2),
+        ("sweet_berries", "Frutas Silvestres", 2, 0.4), ("melon_slice", "Fatia de Melancia", 2, 1.2),
+        ("mushroom_stew", "Ensopado de Cogumelos", 6, 7.2),
         ("rotten_flesh", "Carne Podre", 4, 0.8)]
 FOOD_FX = {"golden_apple": [{"effect": "regeneration", "time": 10, "level": 2}, {"effect": "absorption", "time": 60}],
            "raw_chicken": [{"effect": "hunger", "time": 15, "chance": 0.3}],
@@ -325,6 +350,7 @@ for n, d, extra in [
     ("ladder", "Escada de Mão", {"places": "ladder", "fuel": 15}), ("oak_door", "Porta de Carvalho", {"places": "door"}),
     ("oak_stairs", "Escada de Carvalho", {"places": "oak_stairs"}),
     ("cobblestone_stairs", "Escada de Pedregulho", {"places": "cobblestone_stairs"}),
+    ("vine", "Cipó", {"places": "vine"}),
 ]:
     I(n, d, **extra)
 
@@ -339,7 +365,7 @@ def R(result, count, ingredients, station="crafting_table", pattern=None):
     recipes.append(r)
 
 
-for wood in ("oak", "birch", "spruce", "mystic"):
+for wood in ("oak", "birch", "spruce", "mystic", "jungle"):
     R(f"{wood}_planks", 4, {f"{wood}_log": 1}, "none")
 R("stick", 4, {"#planks": 2}, "none")
 R("crafting_table", 1, {"#planks": 4}, "none")
@@ -396,6 +422,9 @@ R("mystic_portal", 1, {"obsidian": 4, "magma_crystal": 2, "ember_shard": 4})
 R("lumen_crystal", 2, {"starlight_gem": 1, "glass": 2})
 R("crystal_block", 4, {"starlight_gem": 1, "magma_crystal": 1})
 R("xp_bottle", 1, {"glass": 1, "lumen_crystal": 1, "emerald": 1})
+R("melon", 1, {"melon_slice": 9})
+R("mossy_stone_bricks", 1, {"stone_bricks": 1, "vine": 1}, "none")
+R("mossy_cobblestone", 1, {"cobblestone": 1, "vine": 1}, "none")
 
 smelting = [
     ("iron_ore", "iron_ingot", 0.7), ("gold_ore", "gold_ingot", 1.0), ("sand", "glass", 0.1),
@@ -403,12 +432,12 @@ smelting = [
     ("raw_beef", "cooked_beef", 0.35), ("raw_porkchop", "cooked_porkchop", 0.35), ("raw_chicken", "cooked_chicken", 0.35),
     ("raw_mutton", "cooked_mutton", 0.35), ("raw_rabbit", "cooked_rabbit", 0.35), ("raw_fish", "cooked_fish", 0.35),
     ("ember_ore", "ember_shard", 1.0), ("scorched_sand", "glass", 0.1), ("stone", "stone_bricks", 0.1),
-    ("clay", "bricks", 0.3), ("wheat", "bread", 0.2)]
+    ("clay", "bricks", 0.3), ("wheat", "bread", 0.2), ("stone_bricks", "cracked_stone_bricks", 0.1)]
 smelt = [{"input": a, "output": b, "xp": x, "time": 8.0} for a, b, x in smelting]
 
 tags = {
-    "planks": ["oak_planks", "birch_planks", "spruce_planks", "mystic_planks"],
-    "logs": ["oak_log", "birch_log", "spruce_log", "mystic_log"],
+    "planks": ["oak_planks", "birch_planks", "spruce_planks", "mystic_planks", "jungle_planks"],
+    "logs": ["oak_log", "birch_log", "spruce_log", "mystic_log", "jungle_log"],
     "coal": ["coal", "charcoal"],
     "wool": ["wool_white", "wool_red", "wool_blue", "wool_yellow", "wool_green", "wool_black"],
 }
@@ -421,7 +450,7 @@ def T(give, give_n, get, get_n, lvl=0):
 trades = {
     "farmer": {"display": "Fazendeiro", "trades": [T("wheat", 20, "emerald", 1), T("emerald", 1, "bread", 6),
                                                     T("emerald", 1, "apple", 4), T("pumpkin", 6, "emerald", 1),
-                                                    T("emerald", 2, "wheat_seeds", 16)]},
+                                                    T("emerald", 2, "wheat_seeds", 16), T("melon", 4, "emerald", 1)]},
     "blacksmith": {"display": "Ferreiro", "trades": [T("coal", 15, "emerald", 1), T("emerald", 1, "iron_ingot", 2),
                                                       T("emerald", 4, "iron_pickaxe", 1), T("emerald", 6, "iron_sword", 1),
                                                       T("emerald", 9, "iron_chestplate", 1), T("emerald", 12, "diamond", 1),

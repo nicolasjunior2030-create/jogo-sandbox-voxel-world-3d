@@ -15,6 +15,14 @@ const TEMPLE_CELL := 272
 const DUNGEON_CELL := 64
 const FORTRESS_CELL := 192
 const SPIRE_CELL := 256
+const JUNGLE_TEMPLE_CELL := 256
+const MINESHAFT_CELL := 224
+const MINESHAFT_REACH := 72     # how far corridors run from the central room
+
+# mineshaft plans are worked out once and shared by the chunks they cross
+# (chunks are generated on worker threads, hence the lock)
+var _shaft_cache := {}
+var _shaft_lock := Mutex.new()
 
 # chunk being stamped
 var _chunk: Chunk
@@ -86,6 +94,8 @@ func exclusion_zones(chunk_key: Vector2i) -> Array:
 	var zones: Array = []
 	for v in villages_near(chunk_key, 46):
 		zones.append(Vector3(v["x"], v["z"], 40))
+	for t in jungle_temples_near(chunk_key, 15):
+		zones.append(Vector3(t["x"], t["z"], 12))
 	return zones
 
 
@@ -210,6 +220,14 @@ func _apply_overworld(key: Vector2i) -> void:
 		var p := _cell_point(c.x, c.y, TEMPLE_CELL, 404, 16)
 		if p.z < 600 and _overlaps(key, p.x, p.y, 8):
 			_build_temple(p.x, p.y, p.z)
+	# jungle temples
+	for t in jungle_temples_near(key, 9):
+		_build_jungle_temple(t)
+	# abandoned mineshafts (before dungeons, so their rooms stay whole)
+	for c in _cells_near(key, MINESHAFT_CELL, MINESHAFT_REACH):
+		var m := mineshaft_at_cell(c)
+		if not m.is_empty() and _overlaps(key, m["x"], m["z"], MINESHAFT_REACH):
+			_build_mineshaft(m)
 	# dungeons
 	for c in _cells_near(key, DUNGEON_CELL, 5):
 		var p := _cell_point(c.x, c.y, DUNGEON_CELL, 505, 8)
@@ -588,6 +606,353 @@ func _build_dungeon(x: int, z: int, salt: int) -> void:
 	chest(x - 4, y0, z, "dungeon", rng)
 	chest(x + 4, y0, z + 2, "dungeon", rng)
 	put(x + 3, y0, z - 3, B["torch"])
+
+
+# ------------------------------------------------------------------ jungle temples
+func jungle_temple_at_cell(c: Vector2i) -> Dictionary:
+	if gen.dimension != Voxel.DIM_OVERWORLD:
+		return {}
+	var p := _cell_point(c.x, c.y, JUNGLE_TEMPLE_CELL, 606, 20)
+	if p.z >= 650:
+		return {}
+	var col := (gen as OverworldGenerator).column(p.x, p.y)
+	if col[1] != OverworldGenerator.JUNGLE or col[0] <= Voxel.SEA_LEVEL + 1:
+		return {}
+	return {"x": p.x, "z": p.y, "y": col[0]}
+
+
+func jungle_temples_near(chunk_key: Vector2i, radius: int) -> Array:
+	var out: Array = []
+	for c in _cells_near(chunk_key, JUNGLE_TEMPLE_CELL, radius):
+		var t := jungle_temple_at_cell(c)
+		if not t.is_empty() and _overlaps(chunk_key, t["x"], t["z"], radius):
+			out.append(t)
+	return out
+
+
+## Old stone in four kinds, picked per block so every chunk agrees.
+func _old_stone(x: int, y: int, z: int) -> int:
+	var h := Voxel.hash3(x, y, z, seed + 611) % 20
+	if h < 7:
+		return B["cobblestone"]
+	if h < 13:
+		return B["mossy_cobblestone"]
+	if h < 18:
+		return B["mossy_stone_bricks"]
+	return B["cracked_stone_bricks"]
+
+
+## Vine block hanging on the wall in direction d (x, z) from it.
+func _vine_toward(d: Vector2i) -> int:
+	if d == Vector2i(0, -1):
+		return B["vine_n"]
+	if d == Vector2i(1, 0):
+		return B["vine_e"]
+	if d == Vector2i(0, 1):
+		return B["vine_s"]
+	return B["vine_w"]
+
+
+## Two floors and a hidden cellar of mossy stone. Ground floor: a chest and
+## a ladder up; upper floor: a chest; cellar (through a hatch): the best
+## chest, guarded by a spider spawner among cobwebs.
+func _build_jungle_temple(t: Dictionary) -> void:
+	var x: int = t["x"]
+	var z: int = t["z"]
+	var y0: int = t["y"]
+	const HX := 5
+	const HZ := 6
+	# clear the site, then the platform and its foundation
+	for dz in range(-HZ - 2, HZ + 3):
+		for dx in range(-HX - 2, HX + 3):
+			var px := x + dx
+			var pz := z + dz
+			if not inside(px, pz):
+				continue
+			for yy in range(y0 + 1, y0 + 13):
+				put(px, yy, pz, 0)
+			if absi(dx) <= HX + 1 and absi(dz) <= HZ + 1:
+				put(px, y0, pz, _old_stone(px, y0, pz))
+				foundation(px, pz, y0, _old_stone(px, y0 - 1, pz))
+	for dz in range(-HZ, HZ + 1):
+		for dx in range(-HX, HX + 1):
+			var px := x + dx
+			var pz := z + dz
+			if not inside(px, pz):
+				continue
+			var outer := absi(dx) == HX or absi(dz) == HZ
+			var upper := absi(dx) <= HX - 1 and absi(dz) <= HZ - 1
+			var upper_wall := upper and (absi(dx) == HX - 1 or absi(dz) == HZ - 1)
+			for yy in range(y0 + 1, y0 + 5):
+				put(px, yy, pz, _old_stone(px, yy, pz) if outer else 0)
+			put(px, y0 + 5, pz, _old_stone(px, y0 + 5, pz))           # floor of the upper level
+			if upper:
+				for yy in range(y0 + 6, y0 + 9):
+					put(px, yy, pz, _old_stone(px, yy, pz) if upper_wall else 0)
+				put(px, y0 + 9, pz, _old_stone(px, y0 + 9, pz))       # roof
+			if absi(dx) <= 2 and absi(dz) <= 3:
+				put(px, y0 + 10, pz, _old_stone(px, y0 + 10, pz))
+			if absi(dx) <= 1 and absi(dz) <= 1:
+				put(px, y0 + 11, pz, _old_stone(px, y0 + 11, pz))
+	put(x, y0 + 11, z, B["lumen_crystal"])
+	# entrances (front is -z), windows
+	for dx in range(-1, 2):
+		for yy in range(y0 + 1, y0 + 4):
+			put(x + dx, yy, z - HZ, 0)
+		for yy in range(y0 + 6, y0 + 8):
+			put(x + dx, yy, z - HZ + 1, 0)
+	for dz in [-3, 0, 3]:
+		for yy in range(y0 + 2, y0 + 4):
+			put(x - HX, yy, z + dz, 0)
+			put(x + HX, yy, z + dz, 0)
+	# pillars, and the ladder up (beside a pillar, through a hole in the floor)
+	for p in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(4, 3)]:
+		for yy in range(y0 + 1, y0 + 5):
+			put(x + p.x, yy, z + p.y, _old_stone(x + p.x, yy, z + p.y))
+	for yy in range(y0 + 1, y0 + 6):
+		put(x + 3, yy, z + 3, B["ladder_e"])
+	# cellar under the floor, reached through a hatch with a ladder
+	for dz in range(-HZ + 1, HZ):
+		for dx in range(-HX + 1, HX):
+			var px := x + dx
+			var pz := z + dz
+			var wall := absi(dx) == HX - 1 or absi(dz) == HZ - 1
+			for yy in range(y0 - 4, y0):
+				put(px, yy, pz, _old_stone(px, yy, pz) if wall or yy == y0 - 4 else 0)
+	for yy in range(y0 - 3, y0 + 1):
+		put(x - 3, yy, z + 3, B["ladder_w"])
+	for dz in range(-HZ + 2, HZ - 1):
+		for dx in range(-HX + 2, HX - 1):
+			if Voxel.hash3(x + dx, y0, z + dz, seed + 613) % 4 == 0 and not (dx == -3 and dz == 3):
+				put(x + dx, y0 - 1, z + dz, B["cobweb"])
+	spawner(x, y0 - 3, z - 1, "spider")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(x, 606, z))
+	chest(x + 2, y0 - 3, z + 3, "jungle_temple", rng)
+	chest(x, y0 + 1, z + HZ - 1, "jungle_temple", rng)
+	chest(x - 2, y0 + 6, z + HZ - 2, "jungle_temple", rng)
+	for c in [Vector2i(-4, -5), Vector2i(4, -5), Vector2i(-4, 5)]:
+		if Voxel.hash3(x + c.x, y0, z + c.y, seed + 617) % 3 != 0:
+			put(x + c.x, y0 + 4, z + c.y, B["cobweb"])
+	# vines down the outer walls
+	for dz in range(-HZ, HZ + 1):
+		for dx in range(-HX, HX + 1):
+			var ring := 0
+			if absi(dx) == HX or absi(dz) == HZ:
+				ring = 1
+			elif absi(dx) == HX - 1 or absi(dz) == HZ - 1:
+				ring = 2
+			if ring == 0:
+				continue
+			var out_d := Vector2i(signi(dx), 0) if absi(dx) == (HX if ring == 1 else HX - 1) else Vector2i(0, signi(dz))
+			var top := y0 + (4 if ring == 1 else 8)
+			var hv := Voxel.hash3(x + dx, top, z + dz, seed + 619)
+			if hv % 100 >= 22:
+				continue
+			var vx := x + dx + out_d.x
+			var vz := z + dz + out_d.y
+			var vid := _vine_toward(-out_d)
+			for k in 1 + hv % 4:
+				if get_b(vx, top - k, vz) != 0:
+					break
+				put(vx, top - k, vz, vid)
+
+
+# ------------------------------------------------------------------ abandoned mineshafts
+const _MS_DIRS := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+
+
+func mineshaft_at_cell(c: Vector2i) -> Dictionary:
+	if gen.dimension != Voxel.DIM_OVERWORLD:
+		return {}
+	var p := _cell_point(c.x, c.y, MINESHAFT_CELL, 707, 24)
+	if p.z >= 550:
+		return {}
+	var y := 14 + Voxel.hash3(p.x, 708, p.y, seed) % 14
+	if gen.surface_height(p.x, p.y) < y + 14:
+		return {}
+	return {"x": p.x, "z": p.y, "y": y, "id": "m%d_%d" % [c.x, c.y]}
+
+
+## Boxes are [x0, y0, z0, x1, y1, z1], inclusive, floor layer included (so
+## no part lays its floor inside another).
+static func _boxes_overlap(a: Array, b: Array) -> bool:
+	return a[0] <= b[3] and b[0] <= a[3] and a[1] <= b[4] and b[1] <= a[4] and a[2] <= b[5] and b[2] <= a[5]
+
+
+static func _plan_hits(plan: Array, box: Array, parent: int) -> bool:
+	for i in plan.size():
+		if i != parent and _boxes_overlap(plan[i]["box"], box):
+			return true
+	return false
+
+
+## The whole layout of one mineshaft: a dirt room and a tree of corridors,
+## crossings and stairways, laid out from the room by a seeded walk.
+func mineshaft_plan(m: Dictionary) -> Array:
+	_shaft_lock.lock()
+	var cached = _shaft_cache.get(m["id"])
+	_shaft_lock.unlock()
+	if cached != null:
+		return cached
+	var x: int = m["x"]
+	var y: int = m["y"]
+	var z: int = m["z"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(x, 707, z))
+	var plan: Array = [{"t": "room", "box": [x - 4, y - 1, z - 4, x + 4, y + 4, z + 4]}]
+	var queue: Array = []
+	for d: Vector2i in _MS_DIRS:
+		if rng.randf() < 0.85:
+			queue.append([Vector3i(x + d.x * 5, y, z + d.y * 5), d, 0, 0])
+	while not queue.is_empty() and plan.size() < 44:
+		var e: Array = queue.pop_front()
+		var s: Vector3i = e[0]
+		var d: Vector2i = e[1]
+		var depth: int = e[2]
+		var stairs := depth > 0 and s.y > 12 and rng.randf() < 0.18
+		var n := rng.randi_range(4, 7) if stairs else 4 * rng.randi_range(2, 6) + 1
+		var endp := s + Vector3i(d.x, 0, d.y) * (n - 1)
+		if stairs:
+			endp.y -= n - 1
+		var w := Vector3i(absi(d.y), 0, absi(d.x))
+		var box := [mini(s.x, endp.x) - w.x, endp.y - 1, mini(s.z, endp.z) - w.z,
+			maxi(s.x, endp.x) + w.x, s.y + (3 if stairs else 2), maxi(s.z, endp.z) + w.z]
+		if maxi(absi(box[0] - x), absi(box[3] - x)) > MINESHAFT_REACH - 2 \
+				or maxi(absi(box[2] - z), absi(box[5] - z)) > MINESHAFT_REACH - 2 or endp.y < 6:
+			continue
+		if _plan_hits(plan, box, e[3]):
+			continue
+		var seg := {"t": "stairs" if stairs else "corr", "s": s, "d": d, "n": n, "box": box}
+		if not stairs and rng.randf() < 0.25:
+			seg["chest"] = rng.randi_range(1, n - 2)
+		elif not stairs and n >= 9 and rng.randf() < 0.08:
+			seg["spawner"] = rng.randi_range(3, n - 4)
+		plan.append(seg)
+		var idx := plan.size() - 1
+		if depth >= 5:
+			continue
+		var r := rng.randf()
+		if r < 0.5:
+			var c := endp + Vector3i(d.x, 0, d.y) * 2
+			var cbox := [c.x - 1, c.y - 1, c.z - 1, c.x + 1, c.y + 3, c.z + 1]
+			if _plan_hits(plan, cbox, idx):
+				continue
+			plan.append({"t": "cross", "c": c, "box": cbox})
+			var ci := plan.size() - 1
+			for nd: Vector2i in [d, Vector2i(-d.y, d.x), Vector2i(d.y, -d.x)]:
+				if rng.randf() < (0.75 if nd == d else 0.55):
+					queue.append([c + Vector3i(nd.x, 0, nd.y) * 2, nd, depth + 1, ci])
+		elif r < 0.8:
+			queue.append([endp + Vector3i(d.x, 0, d.y), d, depth + 1, idx])
+	_shaft_lock.lock()
+	if _shaft_cache.size() > 32:
+		_shaft_cache.clear()
+	_shaft_cache[m["id"]] = plan
+	_shaft_lock.unlock()
+	return plan
+
+
+func _build_mineshaft(m: Dictionary) -> void:
+	for seg: Dictionary in mineshaft_plan(m):
+		var b: Array = seg["box"]
+		if b[3] < _ox or b[0] > _ox + 15 or b[5] < _oz or b[2] > _oz + 15:
+			continue
+		match seg["t"]:
+			"room":
+				for yy in range(b[1] + 1, b[4] + 1):
+					fill(b[0], yy, b[2], b[3], yy, b[5], 0)
+				fill(b[0], b[1], b[2], b[3], b[1], b[5], B["dirt"])
+			"cross":
+				for yy in range(b[1] + 1, b[4] + 1):
+					fill(b[0], yy, b[2], b[3], yy, b[5], 0)
+				_ms_floor(b[0], b[1], b[2], b[3], b[5])
+				for corner in [Vector2i(b[0], b[2]), Vector2i(b[3], b[2]), Vector2i(b[0], b[5]), Vector2i(b[3], b[5])]:
+					put(corner.x, b[4], corner.y, B["oak_planks"])
+			"corr":
+				_ms_corridor(seg)
+			"stairs":
+				_ms_stairs(seg)
+
+
+## Planks under the open floor cells of a strip (bridges over caves and water).
+func _ms_floor(x0: int, y: int, z0: int, x1: int, z1: int) -> void:
+	for zz in range(z0, z1 + 1):
+		for xx in range(x0, x1 + 1):
+			var f := get_b(xx, y, zz)
+			if f == 0 or (f > 0 and (Registry.liquid[f] != 0 or Registry.replaceable[f] != 0)):
+				put(xx, y, zz, B["oak_planks"])
+
+
+func _ms_corridor(seg: Dictionary) -> void:
+	var s: Vector3i = seg["s"]
+	var d: Vector2i = seg["d"]
+	var n: int = seg["n"]
+	var pp := Vector2i(absi(d.y), absi(d.x))
+	for i in n:
+		var cx := s.x + d.x * i
+		var cz := s.z + d.y * i
+		for w in range(-1, 2):
+			var px := cx + pp.x * w
+			var pz := cz + pp.y * w
+			for h in 3:
+				put(px, s.y + h, pz, 0)
+			_ms_floor(px, s.y - 1, pz, px, pz)
+		var hc := Voxel.hash3(cx, s.y, cz, seed + 717)
+		if i % 4 == 2:
+			for w in [-1, 1]:
+				put(cx + pp.x * w, s.y, cz + pp.y * w, B["fence"])
+				put(cx + pp.x * w, s.y + 1, cz + pp.y * w, B["fence"])
+			for w in range(-1, 2):
+				put(cx + pp.x * w, s.y + 2, cz + pp.y * w, B["oak_planks"])
+			if hc % 8 == 0 and i + 1 < n:
+				put(cx + d.x + pp.x, s.y, cz + d.y + pp.y, B["torch"])
+		elif hc % 6 == 0:
+			var w := 1 if (hc / 6) % 2 == 0 else -1
+			put(cx + pp.x * w, s.y + 2, cz + pp.y * w, B["cobweb"])
+	if seg.has("chest"):
+		var i: int = seg["chest"]
+		if i % 4 == 2:
+			i += 1
+		var w := 1 if i % 2 == 0 else -1
+		var px := s.x + d.x * i + pp.x * w
+		var pz := s.z + d.y * i + pp.y * w
+		var crng := RandomNumberGenerator.new()
+		crng.seed = hash(Vector3i(px, s.y, pz))
+		chest(px, s.y, pz, "mineshaft", crng)
+	if seg.has("spawner"):
+		var i: int = seg["spawner"]
+		var cx := s.x + d.x * i
+		var cz := s.z + d.y * i
+		for k in 16:
+			var hv := Voxel.hash3(cx, s.y + k, cz, seed + 719)
+			var along := (hv % 7) - 3
+			var side := ((hv / 7) % 3) - 1
+			var px := cx + d.x * along + pp.x * side
+			var pz := cz + d.y * along + pp.y * side
+			var py := s.y + (hv / 21) % 3
+			if get_b(px, py, pz) == 0:
+				put(px, py, pz, B["cobweb"])
+		spawner(cx, s.y, cz, "spider")
+
+
+func _ms_stairs(seg: Dictionary) -> void:
+	var s: Vector3i = seg["s"]
+	var d: Vector2i = seg["d"]
+	var n: int = seg["n"]
+	var pp := Vector2i(absi(d.y), absi(d.x))
+	for i in n:
+		var cx := s.x + d.x * i
+		var cz := s.z + d.y * i
+		var fy := s.y - i
+		for w in range(-1, 2):
+			var px := cx + pp.x * w
+			var pz := cz + pp.y * w
+			for h in 4:
+				put(px, fy + h, pz, 0)
+			var f := get_b(px, fy - 1, pz)
+			if f == 0 or (f > 0 and Registry.liquid[f] != 0):
+				put(px, fy - 1, pz, B["cobblestone"])
 
 
 # ------------------------------------------------------------------ volcanic dimension

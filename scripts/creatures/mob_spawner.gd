@@ -16,6 +16,7 @@ const PEAKS := 9
 const OLD_FOREST := 10
 const FROZEN_OCEAN := 11
 const ISLAND := 12
+const JUNGLE := 13
 
 const ANIMALS := {
 	PLAINS: [["cow", 3], ["sheep", 3], ["pig", 2], ["chicken", 2], ["horse", 1], ["rabbit", 1]],
@@ -28,6 +29,7 @@ const ANIMALS := {
 	SWAMP: [["chicken", 1], ["pig", 1], ["cat", 1]],
 	BEACH: [["chicken", 1]],
 	ISLAND: [["chicken", 2], ["pig", 1], ["cat", 1]],
+	JUNGLE: [["chicken", 2], ["cat", 2], ["pig", 1], ["rabbit", 1]],
 }
 
 

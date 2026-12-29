@@ -1,7 +1,7 @@
 {
  "tile": 16,
  "columns": 16,
- "count": 98,
+ "count": 99,
  "tiles": {
   "wooden_pickaxe": 0,
   "wooden_axe": 1,
@@ -100,6 +100,7 @@
   "milk_bucket": 94,
   "shears": 95,
   "flint_and_steel": 96,
-  "xp_bottle": 97
+  "xp_bottle": 97,
+  "melon_slice": 98
  }
 }

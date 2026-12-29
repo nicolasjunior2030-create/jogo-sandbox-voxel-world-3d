@@ -1,7 +1,7 @@
 {
  "tile": 16,
  "columns": 16,
- "count": 114,
+ "count": 124,
  "tiles": {
   "dirt": 0,
   "stone": 1,
@@ -116,6 +116,16 @@
   "crack_1": 110,
   "crack_2": 111,
   "crack_3": 112,
-  "crack_4": 113
+  "crack_4": 113,
+  "jungle_log_side": 114,
+  "jungle_log_top": 115,
+  "jungle_planks": 116,
+  "jungle_leaves": 117,
+  "jungle_sapling": 118,
+  "vine": 119,
+  "melon_side": 120,
+  "melon_top": 121,
+  "mossy_stone_bricks": 122,
+  "cracked_stone_bricks": 123
  }
 }

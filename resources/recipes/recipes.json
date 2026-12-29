@@ -34,6 +34,14 @@
    "station": "none"
   },
   {
+   "result": "jungle_planks",
+   "count": 4,
+   "ingredients": {
+    "jungle_log": 1
+   },
+   "station": "none"
+  },
+  {
    "result": "stick",
    "count": 4,
    "ingredients": {
@@ -863,6 +871,32 @@
     "emerald": 1
    },
    "station": "crafting_table"
+  },
+  {
+   "result": "melon",
+   "count": 1,
+   "ingredients": {
+    "melon_slice": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "mossy_stone_bricks",
+   "count": 1,
+   "ingredients": {
+    "stone_bricks": 1,
+    "vine": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "mossy_cobblestone",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 1,
+    "vine": 1
+   },
+   "station": "none"
   }
  ],
  "smelting": [
@@ -967,6 +1001,12 @@
    "output": "bread",
    "xp": 0.2,
    "time": 8.0
+  },
+  {
+   "input": "stone_bricks",
+   "output": "cracked_stone_bricks",
+   "xp": 0.1,
+   "time": 8.0
   }
  ],
  "tags": {
@@ -974,13 +1014,15 @@
    "oak_planks",
    "birch_planks",
    "spruce_planks",
-   "mystic_planks"
+   "mystic_planks",
+   "jungle_planks"
   ],
   "logs": [
    "oak_log",
    "birch_log",
    "spruce_log",
-   "mystic_log"
+   "mystic_log",
+   "jungle_log"
   ],
   "coal": [
    "coal",
@@ -1032,6 +1074,13 @@
      "give_count": 2,
      "get": "wheat_seeds",
      "get_count": 16,
+     "level": 0
+    },
+    {
+     "give": "melon",
+     "give_count": 4,
+     "get": "emerald",
+     "get_count": 1,
      "level": 0
     }
    ]

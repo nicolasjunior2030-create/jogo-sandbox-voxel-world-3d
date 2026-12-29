@@ -1468,7 +1468,12 @@
    "item": false,
    "sound": "wood",
    "sky_block": false,
-   "two_sided": true
+   "two_sided": true,
+   "attach": [
+    0,
+    0,
+    -1
+   ]
   },
   {
    "id": 80,
@@ -1496,7 +1501,12 @@
    "item": false,
    "sound": "wood",
    "sky_block": false,
-   "two_sided": true
+   "two_sided": true,
+   "attach": [
+    1,
+    0,
+    0
+   ]
   },
   {
    "id": 81,
@@ -1524,7 +1534,12 @@
    "item": false,
    "sound": "wood",
    "sky_block": false,
-   "two_sided": true
+   "two_sided": true,
+   "attach": [
+    0,
+    0,
+    1
+   ]
   },
   {
    "id": 82,
@@ -1552,7 +1567,12 @@
    "item": false,
    "sound": "wood",
    "sky_block": false,
-   "two_sided": true
+   "two_sided": true,
+   "attach": [
+    -1,
+    0,
+    0
+   ]
   },
   {
    "id": 83,
@@ -2340,6 +2360,271 @@
    "sound": "metal",
    "item": false,
    "sky_block": false
+  },
+  {
+   "id": 123,
+   "name": "jungle_log",
+   "display": "Tronco da Selva",
+   "tex": {
+    "top": "jungle_log_top",
+    "side": "jungle_log_side",
+    "bottom": "jungle_log_top"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 124,
+   "name": "jungle_leaves",
+   "display": "Folhas da Selva",
+   "tex": {
+    "all": "jungle_leaves"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "sound": "grass",
+   "tint": "all",
+   "sky_block": false,
+   "drops": [
+    {
+     "item": "jungle_sapling",
+     "chance": 0.04
+    },
+    {
+     "item": "stick",
+     "chance": 0.03
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "name": "jungle_planks",
+   "display": "Tábuas da Selva",
+   "tex": {
+    "all": "jungle_planks"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 126,
+   "name": "jungle_sapling",
+   "display": "Muda da Selva",
+   "tex": {
+    "all": "jungle_sapling"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "sky_block": false,
+   "sapling": true,
+   "tree": "jungle"
+  },
+  {
+   "id": 127,
+   "name": "vine_n",
+   "display": "Cipó",
+   "tex": {
+    "all": "vine"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     16,
+     1
+    ]
+   ],
+   "solid": false,
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "climbable": true,
+   "replaceable": true,
+   "tint": "all",
+   "drops": "",
+   "shear_drop": "vine",
+   "item": false,
+   "sound": "grass",
+   "sky_block": false,
+   "two_sided": true,
+   "attach": [
+    0,
+    0,
+    -1
+   ],
+   "hangs": true
+  },
+  {
+   "id": 128,
+   "name": "vine_e",
+   "display": "Cipó",
+   "tex": {
+    "all": "vine"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     15,
+     0,
+     0,
+     16,
+     16,
+     16
+    ]
+   ],
+   "solid": false,
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "climbable": true,
+   "replaceable": true,
+   "tint": "all",
+   "drops": "",
+   "shear_drop": "vine",
+   "item": false,
+   "sound": "grass",
+   "sky_block": false,
+   "two_sided": true,
+   "attach": [
+    1,
+    0,
+    0
+   ],
+   "hangs": true
+  },
+  {
+   "id": 129,
+   "name": "vine_s",
+   "display": "Cipó",
+   "tex": {
+    "all": "vine"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     15,
+     16,
+     16,
+     16
+    ]
+   ],
+   "solid": false,
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "climbable": true,
+   "replaceable": true,
+   "tint": "all",
+   "drops": "",
+   "shear_drop": "vine",
+   "item": false,
+   "sound": "grass",
+   "sky_block": false,
+   "two_sided": true,
+   "attach": [
+    0,
+    0,
+    1
+   ],
+   "hangs": true
+  },
+  {
+   "id": 130,
+   "name": "vine_w",
+   "display": "Cipó",
+   "tex": {
+    "all": "vine"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     1,
+     16,
+     16
+    ]
+   ],
+   "solid": false,
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "climbable": true,
+   "replaceable": true,
+   "tint": "all",
+   "drops": "",
+   "shear_drop": "vine",
+   "item": false,
+   "sound": "grass",
+   "sky_block": false,
+   "two_sided": true,
+   "attach": [
+    -1,
+    0,
+    0
+   ],
+   "hangs": true
+  },
+  {
+   "id": 131,
+   "name": "melon",
+   "display": "Melancia",
+   "tex": {
+    "top": "melon_top",
+    "side": "melon_side",
+    "bottom": "melon_top"
+   },
+   "hardness": 1.0,
+   "tool": "axe",
+   "sound": "wood",
+   "drops": [
+    {
+     "item": "melon_slice",
+     "count": [
+      3,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "name": "mossy_stone_bricks",
+   "display": "Tijolos de Pedra Musgosos",
+   "tex": {
+    "all": "mossy_stone_bricks"
+   },
+   "hardness": 1.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 133,
+   "name": "cracked_stone_bricks",
+   "display": "Tijolos de Pedra Rachados",
+   "tex": {
+    "all": "cracked_stone_bricks"
+   },
+   "hardness": 1.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
   }
  ]
 }

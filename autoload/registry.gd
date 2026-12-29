@@ -384,6 +384,8 @@ func block_drops(block_id: int, tool_name: String, rng: RandomNumberGenerator) -
 	if it.get("tool", "") == "shears" and b.get("tool", "") == "shears":
 		if items.has(b["name"]):
 			return [{"id": b["name"], "n": 1}]
+		if b.has("shear_drop"):      # vines: the item, not the wall-facing block
+			return [{"id": str(b["shear_drop"]), "n": 1}]
 	var d = b.get("drops", null)
 	if d == null:
 		return [{"id": b["name"], "n": 1}] if items.has(b["name"]) else []

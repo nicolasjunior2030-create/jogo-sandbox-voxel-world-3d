@@ -478,6 +478,48 @@
   "side": "mystic_portal",
   "front": "mystic_portal"
  },
+ "jungle_log": {
+  "kind": "cube",
+  "top": "jungle_log_top",
+  "side": "jungle_log_side",
+  "front": "jungle_log_side"
+ },
+ "jungle_leaves": {
+  "kind": "cube",
+  "top": "jungle_leaves",
+  "side": "jungle_leaves",
+  "front": "jungle_leaves",
+  "tint_all": "leaf"
+ },
+ "jungle_planks": {
+  "kind": "cube",
+  "top": "jungle_planks",
+  "side": "jungle_planks",
+  "front": "jungle_planks"
+ },
+ "jungle_sapling": {
+  "kind": "sprite",
+  "tex": "jungle_sapling",
+  "tint": ""
+ },
+ "melon": {
+  "kind": "cube",
+  "top": "melon_top",
+  "side": "melon_side",
+  "front": "melon_side"
+ },
+ "mossy_stone_bricks": {
+  "kind": "cube",
+  "top": "mossy_stone_bricks",
+  "side": "mossy_stone_bricks",
+  "front": "mossy_stone_bricks"
+ },
+ "cracked_stone_bricks": {
+  "kind": "cube",
+  "top": "cracked_stone_bricks",
+  "side": "cracked_stone_bricks",
+  "front": "cracked_stone_bricks"
+ },
  "ladder": {
   "kind": "sprite",
   "tex": "ladder"
@@ -495,5 +537,10 @@
   "kind": "cube",
   "top": "cobblestone",
   "side": "cobblestone"
+ },
+ "vine": {
+  "kind": "sprite",
+  "tex": "vine",
+  "tint": "grass"
  }
 }

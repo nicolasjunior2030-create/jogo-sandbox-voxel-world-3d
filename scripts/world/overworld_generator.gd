@@ -3,9 +3,10 @@ extends GeneratorBase
 ## Main world: continents, oceans, islands, rivers, mountains, biomes, caves,
 ## ores, vegetation and structures (villages, ruins, temples, dungeons...).
 
-enum { OCEAN, BEACH, PLAINS, FOREST, DESERT, SNOWY, MOUNTAINS, SWAMP, RIVER, PEAKS, ANCIENT_FOREST, FROZEN_OCEAN, ISLAND }
+# biome ids are saved with the chunks: only append new ones
+enum { OCEAN, BEACH, PLAINS, FOREST, DESERT, SNOWY, MOUNTAINS, SWAMP, RIVER, PEAKS, ANCIENT_FOREST, FROZEN_OCEAN, ISLAND, JUNGLE }
 const BIOME_NAMES := ["Oceano", "Praia", "Planície", "Floresta", "Deserto", "Tundra Nevada", "Montanhas", "Pântano",
-	"Rio", "Picos Nevados", "Floresta Ancestral", "Oceano Congelado", "Ilha"]
+	"Rio", "Picos Nevados", "Floresta Ancestral", "Oceano Congelado", "Ilha", "Selva"]
 
 var n_cont: FastNoiseLite
 var n_mount: FastNoiseLite
@@ -129,6 +130,8 @@ func column(x: int, z: int) -> Array:
 		biome = SNOWY
 	elif swamp > 0.5:
 		biome = SWAMP
+	elif t > 0.3 and u > 0.15:
+		biome = JUNGLE
 	elif sp > 0.55 and u > -0.1:
 		biome = ANCIENT_FOREST
 	elif u > 0.0:
@@ -138,8 +141,8 @@ func column(x: int, z: int) -> Array:
 		tint = 0.3
 	elif biome == SWAMP:
 		tint = 0.85
-	elif biome == ANCIENT_FOREST:
-		tint = 0.95
+	elif biome == ANCIENT_FOREST or biome == JUNGLE:
+		tint = 0.95 if biome == ANCIENT_FOREST else 1.0
 	elif biome == DESERT:
 		tint = 0.0
 	return [hi, biome, tint, mw]
@@ -436,6 +439,7 @@ func _place_vegetation(chunk: Chunk, heights: PackedInt32Array, biomes: PackedIn
 				PLAINS: density = 0.004
 				FOREST: density = 0.045
 				ANCIENT_FOREST: density = 0.05
+				JUNGLE: density = 0.085
 				SNOWY: density = 0.014
 				MOUNTAINS: density = 0.012
 				SWAMP: density = 0.02
@@ -469,6 +473,13 @@ func _place_vegetation(chunk: Chunk, heights: PackedInt32Array, biomes: PackedIn
 							_tree_birch(blocks, lx, h + 1, lz, 5 + int(r2 * 6.0))
 						else:
 							_tree_oak(blocks, lx, h + 1, lz, 4 + int(r2 * 3.0), 2)
+					JUNGLE:
+						if r2 < 0.14:
+							_tree_jungle_giant(blocks, lx, h + 1, lz, 14 + int(r2 * 50.0))
+						elif r2 < 0.55:
+							_tree_jungle(blocks, lx, h + 1, lz, 5 + int(r2 * 8.0))
+						else:
+							_jungle_bush(blocks, lx, h + 1, lz)
 					ANCIENT_FOREST:
 						if r2 < 0.35:
 							_tree_oak(blocks, lx, h + 1, lz, 9 + int(r2 * 8.0), 3)
@@ -492,6 +503,8 @@ func _place_vegetation(chunk: Chunk, heights: PackedInt32Array, biomes: PackedIn
 			var f := Voxel.hashf(wx, 3, wz, seed)
 			if ground == GRASS:
 				var grass_d := 0.25 if biome == PLAINS else (0.15 if biome in [FOREST, ANCIENT_FOREST, SWAMP] else 0.08)
+				if biome == JUNGLE:
+					grass_d = 0.32
 				if f < grass_d:
 					blocks[above] = B["tall_grass"]
 				elif f < grass_d + 0.012:
@@ -501,6 +514,8 @@ func _place_vegetation(chunk: Chunk, heights: PackedInt32Array, biomes: PackedIn
 					blocks[above] = B["mushroom_red"] if Voxel.hash3(wx, 9, wz, seed) % 2 == 0 else B["mushroom_brown"]
 				elif f > 0.9985 and biome == PLAINS:
 					blocks[above] = B["pumpkin"]
+				elif f > 0.993 and biome == JUNGLE:
+					blocks[above] = B["melon"]
 			elif ground == SAND and biome == DESERT and f < 0.01:
 				blocks[above] = B["dead_bush"]
 	chunk.blocks = blocks
@@ -572,6 +587,136 @@ func _tree_spruce(blocks: PackedByteArray, x: int, y: int, z: int, height: int) 
 		yy -= 1
 	for k in height:
 		_put_block(blocks, x, y + k, z, LOG, false)
+
+
+# ------------------------------------------------------------------ jungle trees
+# Everything a tree places stays within 3 blocks of its trunk origin, the
+# margin generate() scans around the chunk, so trees never break at borders.
+
+## Vine strand hanging down from (x, y, z) while the cells are free.
+static func _hang_vine(blocks: PackedByteArray, x: int, y: int, z: int, vid: int, length: int) -> void:
+	if x < 0 or x > 15 or z < 0 or z > 15:
+		return
+	for k in length:
+		var yy := y - k
+		if yy < 1 or yy >= Voxel.HEIGHT:
+			return
+		var i := (yy << 8) | (z << 4) | x
+		if blocks[i] != 0:
+			return
+		blocks[i] = vid
+
+
+## Vine block id for a cell whose support is in direction d.
+func _vine_for(d: Vector2i) -> int:
+	if d == Vector2i(0, -1):
+		return B["vine_n"]
+	if d == Vector2i(1, 0):
+		return B["vine_e"]
+	if d == Vector2i(0, 1):
+		return B["vine_s"]
+	return B["vine_w"]
+
+
+const _DIRS4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+
+## Round crown of leaves around (cx, cz) (world-relative to the trunk origin x, z);
+## returns nothing, cells kept within [-3, 3] of the origin.
+func _crown(blocks: PackedByteArray, x: int, y: int, z: int, cx: float, cz: float, r: float, leaf: int) -> void:
+	for dz in range(-3, 4):
+		for dx in range(-3, 4):
+			var ddx := dx - cx
+			var ddz := dz - cz
+			if ddx * ddx + ddz * ddz <= r * r:
+				_put_block(blocks, x + dx, y, z + dz, leaf, true)
+
+
+## Vines hanging from the edge of a crown layer: free cells next to a crown cell.
+func _crown_vines(blocks: PackedByteArray, x: int, y: int, z: int, cx: float, cz: float, r: float, chance: float) -> void:
+	for dz in range(-3, 4):
+		for dx in range(-3, 4):
+			var ddx := dx - cx
+			var ddz := dz - cz
+			if ddx * ddx + ddz * ddz <= r * r:
+				continue
+			for d: Vector2i in _DIRS4:
+				var nx := dx + d.x - cx
+				var nz := dz + d.y - cz
+				if nx * nx + nz * nz <= r * r:
+					var hv := Voxel.hash3(x + dx, y, z + dz, seed + 77)
+					if float(hv % 1000) / 1000.0 < chance:
+						_hang_vine(blocks, x + dx, y, z + dz, _vine_for(d), 2 + hv % 6)
+					break
+
+
+func _tree_jungle(blocks: PackedByteArray, x: int, y: int, z: int, height: int) -> void:
+	var LOG: int = B["jungle_log"]
+	var LEAF: int = B["jungle_leaves"]
+	var top := y + height
+	_crown(blocks, x, top - 2, z, 0.0, 0.0, 2.3, LEAF)
+	_crown(blocks, x, top - 1, z, 0.0, 0.0, 2.3, LEAF)
+	_crown(blocks, x, top, z, 0.0, 0.0, 1.5, LEAF)
+	_crown(blocks, x, top + 1, z, 0.0, 0.0, 1.0, LEAF)
+	for k in height:
+		_put_block(blocks, x, y + k, z, LOG, false)
+	_crown_vines(blocks, x, top - 2, z, 0.0, 0.0, 2.3, 0.3)
+	# vines climbing the trunk
+	for d: Vector2i in _DIRS4:
+		var hv := Voxel.hash3(x + d.x, y, z + d.y, seed + 91)
+		if hv % 3 == 0:
+			var from := y + hv % 3
+			_hang_vine(blocks, x + d.x, top - 3, z + d.y, _vine_for(-d), top - 3 - from)
+
+
+func _tree_jungle_giant(blocks: PackedByteArray, x: int, y: int, z: int, height: int) -> void:
+	var LOG: int = B["jungle_log"]
+	var LEAF: int = B["jungle_leaves"]
+	var top := y + height
+	# crown centred between the four trunk logs
+	_crown(blocks, x, top - 2, z, 0.5, 0.5, 2.9, LEAF)
+	_crown(blocks, x, top - 1, z, 0.5, 0.5, 3.0, LEAF)
+	_crown(blocks, x, top, z, 0.5, 0.5, 2.6, LEAF)
+	_crown(blocks, x, top + 1, z, 0.5, 0.5, 1.6, LEAF)
+	# side branches with small leaf clumps halfway up
+	for b in 2:
+		var hb := Voxel.hash3(x, y + b, z, seed + 53)
+		var by := y + height / 3 + (hb % maxi(1, height / 3))
+		var d: Vector2i = _DIRS4[hb % 4]
+		var bx := x + (2 if d.x > 0 else (-1 if d.x < 0 else hb % 2))
+		var bz := z + (2 if d.y > 0 else (-1 if d.y < 0 else (hb / 4) % 2))
+		_put_block(blocks, bx, by, bz, LOG, false)
+		for ly in range(by, by + 2):
+			for dz in range(-1, 2):
+				for dx in range(-1, 2):
+					if absi(dx) + absi(dz) + (ly - by) <= 2:
+						_put_block(blocks, bx + dx, ly + 1 if dx == 0 and dz == 0 else ly, bz + dz, LEAF, true)
+	# 2x2 trunk, reaching down on slopes
+	for dz in 2:
+		for dx in 2:
+			for k in range(-3, 0):
+				_put_block(blocks, x + dx, y + k, z + dz, LOG, true)
+			for k in height:
+				_put_block(blocks, x + dx, y + k, z + dz, LOG, false)
+	_crown_vines(blocks, x, top - 2, z, 0.5, 0.5, 2.9, 0.45)
+	# vines up the trunk
+	for side in [[Vector2i(-1, 0), Vector2i(0, 1)], [Vector2i(2, 0), Vector2i(0, 1)], [Vector2i(0, -1), Vector2i(1, 0)], [Vector2i(0, 2), Vector2i(1, 0)]]:
+		var o: Vector2i = side[0]
+		var along: Vector2i = side[1]
+		var toward := Vector2i(-signi(o.x), -signi(o.y))   # from the vine to the trunk
+		for i in 2:
+			var vx := x + o.x + along.x * i
+			var vz := z + o.y + along.y * i
+			var hv := Voxel.hash3(vx, y, vz, seed + 97)
+			if hv % 2 == 0:
+				_hang_vine(blocks, vx, top - 3 - hv % 4, vz, _vine_for(toward), height - 4)
+
+
+func _jungle_bush(blocks: PackedByteArray, x: int, y: int, z: int) -> void:
+	_put_block(blocks, x, y, z, B["jungle_log"], false)
+	var r := 1.6 + float(Voxel.hash3(x, y, z, seed + 31) % 3) * 0.3
+	_crown(blocks, x, y, z, 0.0, 0.0, r, B["jungle_leaves"])
+	_crown(blocks, x, y + 1, z, 0.0, 0.0, r - 0.8, B["jungle_leaves"])
 
 
 func environment_profile() -> Dictionary:

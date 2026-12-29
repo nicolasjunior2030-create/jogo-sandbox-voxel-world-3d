@@ -763,6 +763,77 @@ for st in range(5):
             x, y = r2.randrange(T), r2.randrange(T)
     add(f"crack_{st}", cr2)
 
+# jungle (added after the others so the existing tiles keep their place)
+JUN = (172, 118, 84)
+jls = log_side((96, 74, 42), (62, 50, 28), "junglelog")
+jls = speckle(jls, (92, 120, 58), 5, "junglemoss")
+add("jungle_log_side", jls)
+add("jungle_log_top", log_top(JUN, (96, 74, 42), "jungletop"))
+add("jungle_planks", planks(JUN, "junglepl"))
+add("jungle_leaves", leaves((140, 205, 120), "jungleleaf", 0.09))
+JS = {"g": (70, 150, 45), "G": (45, 110, 30), "l": (110, 190, 70), "w": (105, 78, 44)}
+add("jungle_sapling", plant([
+    "................",
+    "................",
+    "....ll....ll....",
+    "...lggl..lggl...",
+    "...gGgg..ggGg...",
+    "....gGgllgGg....",
+    ".....gGggGg.....",
+    "...llgggggggll..",
+    "..lgGGgwwgGGgl..",
+    "...ggg.ww.ggg...",
+    ".......ww.......",
+    ".......w........",
+    "......ww........",
+    ".......w........",
+    ".......w........",
+    ".......w........",
+], JS))
+vine = np.zeros((T, T, 4))
+rv = random.Random(hash_str("vine"))
+VC = (150, 196, 138)
+for x in range(T):
+    if rv.random() < 0.6:
+        length = rv.randint(5, 16)
+        for y in range(length):
+            k = 0.78 + 0.32 * rv.random()
+            vine[y, x] = (*[min(255, v * k) for v in VC], 255)
+for _ in range(14):      # small leaves along the strands
+    x, y = rv.randrange(T), rv.randrange(T)
+    for dx, dy in ((0, 0), (1, 0), (0, 1)):
+        if 0 <= x + dx < T and 0 <= y + dy < T:
+            vine[y + dy, x + dx] = (*[min(255, v * 1.08) for v in VC], 255)
+add("vine", vine)
+ms = tile((96, 150, 52), 0.06, "melon", 2, 0.05)
+rm = random.Random(hash_str("melonstripes"))
+for x0 in (1, 5, 9, 13):
+    for y in range(T):
+        x = x0 + (1 if (y // 3 + x0) % 2 else 0)
+        ms[y, x % T, :3] = (58, 104, 32)
+        if rm.random() < 0.4:
+            ms[y, (x + 1) % T, :3] = (70, 120, 40)
+add("melon_side", ms)
+mt = tile((112, 160, 60), 0.06, "melontop", 2, 0.05)
+for a in range(8):
+    ang = a * math.pi / 4
+    for d in range(2, 8):
+        mt[int(7.5 + math.sin(ang) * d), int(7.5 + math.cos(ang) * d), :3] = (70, 118, 38)
+mt[6:10, 6:10, :3] = (96, 80, 40)
+mt[7:9, 7:9, :3] = (70, 58, 30)
+add("melon_top", mt)
+add("mossy_stone_bricks", speckle(speckle(blocks["stone_bricks"].copy(), (78, 118, 48), 12, "mossybricks"),
+                                  (98, 140, 60), 6, "mossybricks2"))
+cb = blocks["stone_bricks"].copy()
+rc = random.Random(hash_str("crackedbricks"))
+for start in ((3, 2), (11, 9), (6, 12)):
+    x, y = start
+    for i in range(9):
+        cb[y, x, :3] = (52, 52, 52)
+        x = max(0, min(T - 1, x + rc.choice([-1, 0, 1])))
+        y = max(0, min(T - 1, y + rc.choice([0, 1])))
+add("cracked_stone_bricks", cb)
+
 # --------------------------------------------------------- pack blocks atlas
 names = list(blocks.keys())
 COLS = 16
@@ -1531,6 +1602,25 @@ items["xp_bottle"] = icon([
     "................",
     "................",
 ], {"w": (150, 110, 70), "g": (190, 250, 190), "G": (90, 220, 80), "l": (240, 255, 240)})
+
+items["melon_slice"] = icon([
+    "................",
+    "................",
+    "................",
+    "................",
+    "..oooooooooooo..",
+    "..orrrkrrrrkro..",
+    "..orrrrrrkrrro..",
+    "..owrrkrrrrrwo..",
+    "...owrrrrkrwo...",
+    "...ogwrrrrwgo...",
+    "....ogwwwwgo....",
+    ".....oggggo.....",
+    "......oooo......",
+    "................",
+    "................",
+    "................",
+], {"r": (222, 62, 58), "k": (30, 22, 22), "w": (232, 238, 200), "g": (64, 140, 52)})
 
 # ---------------------------------------------------------------- pack items atlas
 inames = list(items.keys())

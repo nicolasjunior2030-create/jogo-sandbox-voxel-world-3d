@@ -930,13 +930,23 @@ func plan_place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 				plan["why"] = "Há alguém no caminho."
 			plan["ok"] = plan["why"] == ""
 			return plan
-		"ladder":
-			var dirs := {Vector3i(0, 0, 1): "n", Vector3i(-1, 0, 0): "e", Vector3i(0, 0, -1): "s", Vector3i(1, 0, 0): "w"}
-			if not dirs.has(normal):
-				return {}
-			nm = "ladder_" + dirs[normal]
-			if Registry.solid[tb] == 0:
-				plan["why"] = "A escada precisa de uma parede firme."
+		"ladder", "vine":
+			if places == "vine" and Registry.block(tb).get("hangs", false):
+				# tapping a vine makes it one block longer
+				q = tp + Vector3i(0, -1, 0)
+				plan["pos"] = q
+				nm = Registry.block_name(tb)
+				var under := world.get_block_v(q)
+				if q.y < 1 or (under != 0 and Registry.replaceable[under] == 0):
+					return {}
+			else:
+				var dirs := {Vector3i(0, 0, 1): "n", Vector3i(-1, 0, 0): "e", Vector3i(0, 0, -1): "s", Vector3i(1, 0, 0): "w"}
+				if not dirs.has(normal):
+					return {}
+				nm = places + "_" + dirs[normal]
+				var wall := world.get_block_v(q - normal)
+				if Registry.solid[wall] == 0 or Registry.liquid[wall] != 0:
+					plan["why"] = ("A escada" if places == "ladder" else "O cipó") + " precisa de uma parede firme."
 		"oak_stairs", "cobblestone_stairs":
 			var d := "n"
 			if absf(look.x) > absf(look.z):

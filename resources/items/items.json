@@ -574,6 +574,12 @@
    "saturation": 0.4
   },
   {
+   "name": "melon_slice",
+   "display": "Fatia de Melancia",
+   "food": 2,
+   "saturation": 1.2
+  },
+  {
    "name": "mushroom_stew",
    "display": "Ensopado de Cogumelos",
    "food": 6,
@@ -798,6 +804,11 @@
    "name": "cobblestone_stairs",
    "display": "Escada de Pedregulho",
    "places": "cobblestone_stairs"
+  },
+  {
+   "name": "vine",
+   "display": "Cipó",
+   "places": "vine"
   }
  ]
 }
