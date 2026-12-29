@@ -44,6 +44,10 @@ var data := {
 	"last_server": "127.0.0.1",
 	"day_length": 1200.0,
 	"autosave_minutes": 2.0,
+	"touch_layout": {},
+	"show_objectives": true,
+	"auto_jump": true,
+	"language": "pt_BR",
 }
 
 
@@ -64,6 +68,8 @@ func get_v(key: String, default: Variant = null) -> Variant:
 
 func set_v(key: String, value: Variant, save := true) -> void:
 	data[key] = value
+	if PRESETS["medium"].has(key) and key != "graphics_preset":
+		data["graphics_preset"] = _matching_preset()
 	if save:
 		save_settings()
 	apply()
@@ -79,6 +85,18 @@ func apply_preset(name: String) -> void:
 	save_settings()
 	apply()
 	changed.emit()
+
+
+func _matching_preset() -> String:
+	for name in PRESETS:
+		var ok := true
+		for k in PRESETS[name]:
+			if data.get(k) != PRESETS[name][k]:
+				ok = false
+				break
+		if ok:
+			return name
+	return "custom"
 
 
 func load_settings() -> void:

@@ -1,0 +1,540 @@
+{
+ "ambient": {
+  "amb_cave": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_cave.ogg"
+  },
+  "amb_day": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_day.ogg"
+  },
+  "amb_mystic": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_mystic.ogg"
+  },
+  "amb_night": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_night.ogg"
+  },
+  "amb_underwater": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_underwater.ogg"
+  },
+  "amb_volcanic": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_volcanic.ogg"
+  },
+  "amb_water": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_water.ogg"
+  }
+ },
+ "music": {
+  "boss_battle": {
+   "loop": false,
+   "path": "res://assets/audio/music/boss_battle.ogg"
+  },
+  "day_horizon": {
+   "loop": false,
+   "path": "res://assets/audio/music/day_horizon.ogg"
+  },
+  "day_meadow": {
+   "loop": false,
+   "path": "res://assets/audio/music/day_meadow.ogg"
+  },
+  "menu_theme": {
+   "loop": false,
+   "path": "res://assets/audio/music/menu_theme.ogg"
+  },
+  "mystic_dream": {
+   "loop": false,
+   "path": "res://assets/audio/music/mystic_dream.ogg"
+  },
+  "night_stars": {
+   "loop": false,
+   "path": "res://assets/audio/music/night_stars.ogg"
+  },
+  "volcanic_depths": {
+   "loop": false,
+   "path": "res://assets/audio/music/volcanic_depths.ogg"
+  }
+ },
+ "sfx": {
+  "arrow_hit": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/arrow_hit.ogg"
+  },
+  "ash_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/ash_hurt.ogg"
+  },
+  "ash_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/ash_idle.ogg"
+  },
+  "boss_roar": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/boss_roar.ogg"
+  },
+  "boss_spawn": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/boss_spawn.ogg"
+  },
+  "bow": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/bow.ogg"
+  },
+  "break_cloth": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_cloth.ogg"
+  },
+  "break_dirt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_dirt.ogg"
+  },
+  "break_glass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_glass.ogg"
+  },
+  "break_grass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_grass.ogg"
+  },
+  "break_gravel": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_gravel.ogg"
+  },
+  "break_metal": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_metal.ogg"
+  },
+  "break_sand": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_sand.ogg"
+  },
+  "break_snow": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_snow.ogg"
+  },
+  "break_stone": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_stone.ogg"
+  },
+  "break_wood": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/break_wood.ogg"
+  },
+  "burp": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/burp.ogg"
+  },
+  "cat_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/cat_hurt.ogg"
+  },
+  "cat_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/cat_idle.ogg"
+  },
+  "chest_close": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/chest_close.ogg"
+  },
+  "chest_open": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/chest_open.ogg"
+  },
+  "chicken_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/chicken_hurt.ogg"
+  },
+  "chicken_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/chicken_idle.ogg"
+  },
+  "click": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/click.ogg"
+  },
+  "click_back": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/click_back.ogg"
+  },
+  "cow_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/cow_hurt.ogg"
+  },
+  "cow_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/cow_idle.ogg"
+  },
+  "craft": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/craft.ogg"
+  },
+  "crawler_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/crawler_idle.ogg"
+  },
+  "death": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/death.ogg"
+  },
+  "dig_cloth": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_cloth.ogg"
+  },
+  "dig_dirt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_dirt.ogg"
+  },
+  "dig_glass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_glass.ogg"
+  },
+  "dig_grass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_grass.ogg"
+  },
+  "dig_gravel": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_gravel.ogg"
+  },
+  "dig_metal": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_metal.ogg"
+  },
+  "dig_sand": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_sand.ogg"
+  },
+  "dig_snow": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_snow.ogg"
+  },
+  "dig_stone": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_stone.ogg"
+  },
+  "dig_wood": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/dig_wood.ogg"
+  },
+  "door_close": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/door_close.ogg"
+  },
+  "door_open": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/door_open.ogg"
+  },
+  "drink": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/drink.ogg"
+  },
+  "eat": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/eat.ogg"
+  },
+  "error": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/error.ogg"
+  },
+  "explosion": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/explosion.ogg"
+  },
+  "fire_hit": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/fire_hit.ogg"
+  },
+  "fireball": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/fireball.ogg"
+  },
+  "fizz": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/fizz.ogg"
+  },
+  "furnace": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/furnace.ogg"
+  },
+  "golem_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/golem_hurt.ogg"
+  },
+  "golem_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/golem_idle.ogg"
+  },
+  "hit": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/hit.ogg"
+  },
+  "horse_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/horse_hurt.ogg"
+  },
+  "horse_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/horse_idle.ogg"
+  },
+  "hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/hurt.ogg"
+  },
+  "hurt_fall": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/hurt_fall.ogg"
+  },
+  "ignite": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/ignite.ogg"
+  },
+  "imp_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/imp_hurt.ogg"
+  },
+  "imp_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/imp_idle.ogg"
+  },
+  "lava_pop": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/lava_pop.ogg"
+  },
+  "levelup": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/levelup.ogg"
+  },
+  "milk": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/milk.ogg"
+  },
+  "mob_death": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/mob_death.ogg"
+  },
+  "mob_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/mob_hurt.ogg"
+  },
+  "pig_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/pig_hurt.ogg"
+  },
+  "pig_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/pig_idle.ogg"
+  },
+  "place_cloth": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_cloth.ogg"
+  },
+  "place_dirt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_dirt.ogg"
+  },
+  "place_glass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_glass.ogg"
+  },
+  "place_grass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_grass.ogg"
+  },
+  "place_gravel": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_gravel.ogg"
+  },
+  "place_metal": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_metal.ogg"
+  },
+  "place_sand": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_sand.ogg"
+  },
+  "place_snow": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_snow.ogg"
+  },
+  "place_stone": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_stone.ogg"
+  },
+  "place_wood": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/place_wood.ogg"
+  },
+  "pop": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/pop.ogg"
+  },
+  "portal": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/portal.ogg"
+  },
+  "rabbit_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/rabbit_hurt.ogg"
+  },
+  "rabbit_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/rabbit_idle.ogg"
+  },
+  "shear": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/shear.ogg"
+  },
+  "sheep_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/sheep_hurt.ogg"
+  },
+  "sheep_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/sheep_idle.ogg"
+  },
+  "skeleton_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/skeleton_hurt.ogg"
+  },
+  "skeleton_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/skeleton_idle.ogg"
+  },
+  "slam": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/slam.ogg"
+  },
+  "spider_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/spider_idle.ogg"
+  },
+  "splash": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/splash.ogg"
+  },
+  "stalker_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/stalker_hurt.ogg"
+  },
+  "stalker_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/stalker_idle.ogg"
+  },
+  "step_cloth": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_cloth.ogg"
+  },
+  "step_dirt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_dirt.ogg"
+  },
+  "step_glass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_glass.ogg"
+  },
+  "step_grass": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_grass.ogg"
+  },
+  "step_gravel": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_gravel.ogg"
+  },
+  "step_metal": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_metal.ogg"
+  },
+  "step_sand": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_sand.ogg"
+  },
+  "step_snow": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_snow.ogg"
+  },
+  "step_stone": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_stone.ogg"
+  },
+  "step_wood": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/step_wood.ogg"
+  },
+  "swim": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/swim.ogg"
+  },
+  "swing": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/swing.ogg"
+  },
+  "teleport": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/teleport.ogg"
+  },
+  "thunder": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/thunder.ogg"
+  },
+  "toast": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/toast.ogg"
+  },
+  "villager_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/villager_hurt.ogg"
+  },
+  "villager_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/villager_idle.ogg"
+  },
+  "warden_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/warden_hurt.ogg"
+  },
+  "warden_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/warden_idle.ogg"
+  },
+  "wisp_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wisp_hurt.ogg"
+  },
+  "wisp_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wisp_idle.ogg"
+  },
+  "wolf_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wolf_hurt.ogg"
+  },
+  "wolf_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wolf_idle.ogg"
+  },
+  "wraith_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wraith_hurt.ogg"
+  },
+  "wraith_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/wraith_idle.ogg"
+  },
+  "xp": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/xp.ogg"
+  },
+  "zombie_hurt": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/zombie_hurt.ogg"
+  },
+  "zombie_idle": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/zombie_idle.ogg"
+  }
+ }
+}

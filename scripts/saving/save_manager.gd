@@ -35,6 +35,9 @@ func world_dir(id: String = "") -> String:
 
 func set_current(id: String) -> void:
 	current_id = id
+	if id == "":
+		_dir_cache = ""
+		return
 	_dir_cache = world_dir(id)
 	DirAccess.make_dir_recursive_absolute(_dir_cache)
 

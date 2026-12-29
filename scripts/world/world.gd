@@ -51,7 +51,7 @@ func _ready() -> void:
 	_rng.randomize()
 
 
-func setup(dim: String, seed_value: int) -> void:
+func setup(dim: String, seed_value: int, opts: Dictionary = {}) -> void:
 	dimension = dim
 	world_seed = seed_value
 	match dim:
@@ -60,7 +60,11 @@ func setup(dim: String, seed_value: int) -> void:
 		Voxel.DIM_MYSTIC:
 			generator = MysticGenerator.new(seed_value)
 		_:
-			generator = OverworldGenerator.new(seed_value)
+			if opts.get("world_type", "default") == "flat":
+				generator = FlatGenerator.new(seed_value)
+			else:
+				generator = OverworldGenerator.new(seed_value)
+	generator.configure(opts)
 
 
 func _exit_tree() -> void:
@@ -85,6 +89,8 @@ func _process(delta: float) -> void:
 	_reap_tasks()
 	_integrate_results()
 	_schedule()
+	if remote:
+		return
 	_liquid_timer += delta
 	if _liquid_timer >= 0.25:
 		_liquid_timer = 0.0
@@ -407,6 +413,43 @@ func loading_progress(p: Vector3) -> float:
 			if ch and ch.meshed:
 				done += 1
 	return float(done) / float(total)
+
+
+# ------------------------------------------------------------------ multiplayer (client side)
+## Applies authoritative chunk data from the server. Empty data means the
+## server copy is unmodified, so the locally generated terrain is correct.
+func apply_remote_chunk(k: Vector2i, data: PackedByteArray) -> void:
+	var ch: Chunk = chunks.get(k)
+	if ch == null:
+		return
+	if data.size() > 0:
+		var nc := Chunk.new(k)
+		if nc.deserialize(data):
+			nc.finalize_generation()
+			ch.blocks = nc.blocks
+			ch.tint = nc.tint
+			ch.biome = nc.biome
+			ch.meta = nc.meta
+			ch.block_entities = nc.block_entities
+			ch.light = nc.light
+			ch.heightmap = nc.heightmap
+			ch.section_count = nc.section_count
+			ch.emitters = nc.emitters
+	ch.modified = false
+	ch.remote_wait = false
+	ch.mesh_dirty = (1 << Voxel.SECTIONS) - 1
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var n: Chunk = chunks.get(k + Vector2i(dx, dz))
+			if n and n != ch:
+				n.mesh_dirty = (1 << Voxel.SECTIONS) - 1
+
+
+## Block update received from the server (no local simulation scheduling).
+func apply_remote_block(p: Vector3i, id: int, meta_v: int) -> void:
+	set_block(p.x, p.y, p.z, id, true, false)
+	if meta_v >= 0:
+		set_block_meta(p, meta_v)
 
 
 # ------------------------------------------------------------------ block access

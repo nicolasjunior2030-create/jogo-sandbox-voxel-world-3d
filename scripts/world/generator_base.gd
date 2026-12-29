@@ -7,6 +7,7 @@ extends RefCounted
 var seed: int = 0
 var dimension: String = Voxel.DIM_OVERWORLD
 var B: Dictionary = {}  # block name -> id cache
+var options: Dictionary = {}  # world generation settings chosen at world creation
 
 
 func _init(world_seed: int) -> void:
@@ -23,6 +24,11 @@ func make_noise(offset: int, freq: float, octaves: int = 3, type: int = FastNois
 	n.fractal_type = fractal
 	n.fractal_octaves = octaves
 	return n
+
+
+## Applies world-creation options (structures, caves, biome_scale...).
+func configure(opts: Dictionary) -> void:
+	options = opts.duplicate()
 
 
 ## Fill `chunk` with terrain. Override.

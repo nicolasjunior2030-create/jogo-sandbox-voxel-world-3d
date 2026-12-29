@@ -44,6 +44,14 @@ func _init(world_seed: int) -> void:
 	structures = Structures.new(self)
 
 
+func configure(opts: Dictionary) -> void:
+	super(opts)
+	var sc := float(opts.get("biome_scale", 1.0))
+	if sc != 1.0 and sc > 0.0:
+		for n: FastNoiseLite in [n_cont, n_temp, n_humid, n_mmask, n_special]:
+			n.frequency /= sc
+
+
 func biome_name(id: int) -> String:
 	return BIOME_NAMES[id] if id >= 0 and id < BIOME_NAMES.size() else "?"
 
@@ -261,12 +269,14 @@ func generate(chunk: Chunk) -> void:
 					blocks[(SEA << 8) | base] = ICE
 			elif biome == SNOWY and h == SEA:
 				pass
-	_carve_caves(chunk, heights, PAD, PW, LAVA, WATER)
+	if options.get("caves", true):
+		_carve_caves(chunk, heights, PAD, PW, LAVA, WATER)
 	_place_ores(chunk, heights, biomes, PAD, PW)
 	# structures first get exclusion zones so vegetation stays out of villages
-	var zones: Array = structures.exclusion_zones(chunk.key)
+	var zones: Array = structures.exclusion_zones(chunk.key) if options.get("structures", true) else []
 	_place_vegetation(chunk, heights, biomes, PAD, PW, zones)
-	structures.apply(chunk)
+	if options.get("structures", true):
+		structures.apply(chunk)
 	# snow layer on top of cold biomes (after trees, converts exposed grass)
 	for z in 16:
 		for x in 16:

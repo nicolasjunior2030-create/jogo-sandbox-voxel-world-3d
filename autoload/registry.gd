@@ -373,7 +373,7 @@ func can_harvest(block_id: int, tool_name: String) -> bool:
 
 
 func block_drops(block_id: int, tool_name: String, rng: RandomNumberGenerator) -> Array:
-	## returns Array of [item_name, count]
+	## returns Array of item stacks {"id": item_name, "n": count}
 	var b := block(block_id)
 	if b.is_empty():
 		return []
@@ -383,14 +383,14 @@ func block_drops(block_id: int, tool_name: String, rng: RandomNumberGenerator) -
 	# shears/silk: leaves drop themselves with shears
 	if it.get("tool", "") == "shears" and b.get("tool", "") == "shears":
 		if items.has(b["name"]):
-			return [[b["name"], 1]]
+			return [{"id": b["name"], "n": 1}]
 	var d = b.get("drops", null)
 	if d == null:
-		return [[b["name"], 1]] if items.has(b["name"]) else []
+		return [{"id": b["name"], "n": 1}] if items.has(b["name"]) else []
 	if d is String:
 		if d == "":
 			return []
-		return [[d, 1]]
+		return [{"id": d, "n": 1}]
 	var out: Array = []
 	for e in d:
 		var chance: float = float(e.get("chance", 1.0))
@@ -403,7 +403,7 @@ func block_drops(block_id: int, tool_name: String, rng: RandomNumberGenerator) -
 		else:
 			n = int(c)
 		if n > 0:
-			out.append([e["item"], n])
+			out.append({"id": e["item"], "n": n})
 	return out
 
 

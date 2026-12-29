@@ -15,9 +15,14 @@ func _ready() -> void:
 		print("RUNNER: cannot load ", path)
 		get_tree().quit(2)
 		return
+	await get_tree().process_frame
 	var t = scr.new()
 	if t is Node:
 		add_child(t)
-	var failures: int = await t.run(get_tree())
+	var res = await t.run(get_tree())
+	var failures: int = res if typeof(res) == TYPE_INT else 1
+	if "finished" in t and not t.finished:
+		print("RUNNER: test aborted before the end (script error)")
+		failures = maxi(failures, 1)
 	print("RUNNER: %s finished with %d failure(s)" % [path, failures])
 	get_tree().quit(1 if failures > 0 else 0)
