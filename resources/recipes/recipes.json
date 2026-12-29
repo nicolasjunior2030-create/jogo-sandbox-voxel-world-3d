@@ -1,0 +1,1240 @@
+{
+ "version": 1,
+ "crafting": [
+  {
+   "result": "oak_planks",
+   "count": 4,
+   "ingredients": {
+    "oak_log": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "birch_planks",
+   "count": 4,
+   "ingredients": {
+    "birch_log": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "spruce_planks",
+   "count": 4,
+   "ingredients": {
+    "spruce_log": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "mystic_planks",
+   "count": 4,
+   "ingredients": {
+    "mystic_log": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "stick",
+   "count": 4,
+   "ingredients": {
+    "#planks": 2
+   },
+   "station": "none"
+  },
+  {
+   "result": "crafting_table",
+   "count": 1,
+   "ingredients": {
+    "#planks": 4
+   },
+   "station": "none"
+  },
+  {
+   "result": "torch",
+   "count": 4,
+   "ingredients": {
+    "#coal": 1,
+    "stick": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "chest",
+   "count": 1,
+   "ingredients": {
+    "#planks": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "furnace",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wooden_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "#planks": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wooden_axe",
+   "count": 1,
+   "ingredients": {
+    "#planks": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wooden_shovel",
+   "count": 1,
+   "ingredients": {
+    "#planks": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wooden_sword",
+   "count": 1,
+   "ingredients": {
+    "#planks": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wooden_hoe",
+   "count": 1,
+   "ingredients": {
+    "#planks": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_axe",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_shovel",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_sword",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_hoe",
+   "count": 1,
+   "ingredients": {
+    "cobblestone": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_axe",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_shovel",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_sword",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_hoe",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_axe",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_shovel",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_sword",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_hoe",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "diamond": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_axe",
+   "count": 1,
+   "ingredients": {
+    "diamond": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_shovel",
+   "count": 1,
+   "ingredients": {
+    "diamond": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_sword",
+   "count": 1,
+   "ingredients": {
+    "diamond": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_hoe",
+   "count": 1,
+   "ingredients": {
+    "diamond": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ember_pickaxe",
+   "count": 1,
+   "ingredients": {
+    "ember_shard": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ember_axe",
+   "count": 1,
+   "ingredients": {
+    "ember_shard": 3,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ember_shovel",
+   "count": 1,
+   "ingredients": {
+    "ember_shard": 1,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ember_sword",
+   "count": 1,
+   "ingredients": {
+    "ember_shard": 2,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ember_hoe",
+   "count": 1,
+   "ingredients": {
+    "ember_shard": 2,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "leather_helmet",
+   "count": 1,
+   "ingredients": {
+    "leather": 5
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "leather_chestplate",
+   "count": 1,
+   "ingredients": {
+    "leather": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "leather_leggings",
+   "count": 1,
+   "ingredients": {
+    "leather": 7
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "leather_boots",
+   "count": 1,
+   "ingredients": {
+    "leather": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_helmet",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 5
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_chestplate",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_leggings",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 7
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_boots",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_helmet",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 5
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_chestplate",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_leggings",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 7
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_boots",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_helmet",
+   "count": 1,
+   "ingredients": {
+    "diamond": 5
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_chestplate",
+   "count": 1,
+   "ingredients": {
+    "diamond": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_leggings",
+   "count": 1,
+   "ingredients": {
+    "diamond": 7
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond_boots",
+   "count": 1,
+   "ingredients": {
+    "diamond": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "oak_door",
+   "count": 3,
+   "ingredients": {
+    "#planks": 6
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "oak_stairs",
+   "count": 4,
+   "ingredients": {
+    "oak_planks": 6
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "cobblestone_stairs",
+   "count": 4,
+   "ingredients": {
+    "cobblestone": 6
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "fence",
+   "count": 3,
+   "ingredients": {
+    "#planks": 4,
+    "stick": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "ladder",
+   "count": 3,
+   "ingredients": {
+    "stick": 7
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "stone_slab",
+   "count": 6,
+   "ingredients": {
+    "stone_bricks": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "oak_slab",
+   "count": 6,
+   "ingredients": {
+    "oak_planks": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "bed",
+   "count": 1,
+   "ingredients": {
+    "#wool": 3,
+    "#planks": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "bookshelf",
+   "count": 1,
+   "ingredients": {
+    "#planks": 6,
+    "leather": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "bricks",
+   "count": 1,
+   "ingredients": {
+    "brick": 4
+   },
+   "station": "none"
+  },
+  {
+   "result": "stone_bricks",
+   "count": 4,
+   "ingredients": {
+    "stone": 4
+   },
+   "station": "none"
+  },
+  {
+   "result": "sandstone",
+   "count": 1,
+   "ingredients": {
+    "sand": 4
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_white",
+   "count": 1,
+   "ingredients": {
+    "string": 4
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_red",
+   "count": 1,
+   "ingredients": {
+    "wool_white": 1,
+    "flower_red": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_yellow",
+   "count": 1,
+   "ingredients": {
+    "wool_white": 1,
+    "flower_yellow": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_blue",
+   "count": 1,
+   "ingredients": {
+    "wool_white": 1,
+    "flower_blue": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_green",
+   "count": 1,
+   "ingredients": {
+    "wool_white": 1,
+    "cactus": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "wool_black",
+   "count": 1,
+   "ingredients": {
+    "wool_white": 1,
+    "coal": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "bread",
+   "count": 1,
+   "ingredients": {
+    "wheat": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "mushroom_stew",
+   "count": 1,
+   "ingredients": {
+    "bowl": 1,
+    "mushroom_red": 1,
+    "mushroom_brown": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "bowl",
+   "count": 4,
+   "ingredients": {
+    "#planks": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "golden_apple",
+   "count": 1,
+   "ingredients": {
+    "apple": 1,
+    "gold_ingot": 8
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "bucket",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "shears",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "flint_and_steel",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 1,
+    "flint": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "bow",
+   "count": 1,
+   "ingredients": {
+    "stick": 3,
+    "string": 3
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "arrow",
+   "count": 4,
+   "ingredients": {
+    "flint": 1,
+    "stick": 1,
+    "feather": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_block",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "iron_ingot",
+   "count": 9,
+   "ingredients": {
+    "iron_block": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "gold_block",
+   "count": 1,
+   "ingredients": {
+    "gold_ingot": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "gold_ingot",
+   "count": 9,
+   "ingredients": {
+    "gold_block": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "diamond_block",
+   "count": 1,
+   "ingredients": {
+    "diamond": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "diamond",
+   "count": 9,
+   "ingredients": {
+    "diamond_block": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "emerald_block",
+   "count": 1,
+   "ingredients": {
+    "emerald": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "emerald",
+   "count": 9,
+   "ingredients": {
+    "emerald_block": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "coal_block",
+   "count": 1,
+   "ingredients": {
+    "coal": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "coal",
+   "count": 9,
+   "ingredients": {
+    "coal_block": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "hay_bale",
+   "count": 1,
+   "ingredients": {
+    "wheat": 9
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "wheat",
+   "count": 9,
+   "ingredients": {
+    "hay_bale": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "bone_meal",
+   "count": 3,
+   "ingredients": {
+    "bone": 1
+   },
+   "station": "none"
+  },
+  {
+   "result": "pumpkin",
+   "count": 1,
+   "ingredients": {
+    "wheat_seeds": 4,
+    "bone_meal": 2
+   },
+   "station": "none"
+  },
+  {
+   "result": "ember_portal",
+   "count": 1,
+   "ingredients": {
+    "obsidian": 4,
+    "diamond": 1,
+    "gold_ingot": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "mystic_portal",
+   "count": 1,
+   "ingredients": {
+    "obsidian": 4,
+    "magma_crystal": 2,
+    "ember_shard": 4
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "lumen_crystal",
+   "count": 2,
+   "ingredients": {
+    "starlight_gem": 1,
+    "glass": 2
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "crystal_block",
+   "count": 4,
+   "ingredients": {
+    "starlight_gem": 1,
+    "magma_crystal": 1
+   },
+   "station": "crafting_table"
+  },
+  {
+   "result": "xp_bottle",
+   "count": 1,
+   "ingredients": {
+    "glass": 1,
+    "lumen_crystal": 1,
+    "emerald": 1
+   },
+   "station": "crafting_table"
+  }
+ ],
+ "smelting": [
+  {
+   "input": "iron_ore",
+   "output": "iron_ingot",
+   "xp": 0.7,
+   "time": 8.0
+  },
+  {
+   "input": "gold_ore",
+   "output": "gold_ingot",
+   "xp": 1.0,
+   "time": 8.0
+  },
+  {
+   "input": "sand",
+   "output": "glass",
+   "xp": 0.1,
+   "time": 8.0
+  },
+  {
+   "input": "cobblestone",
+   "output": "stone",
+   "xp": 0.1,
+   "time": 8.0
+  },
+  {
+   "input": "clay_ball",
+   "output": "brick",
+   "xp": 0.3,
+   "time": 8.0
+  },
+  {
+   "input": "#logs",
+   "output": "charcoal",
+   "xp": 0.15,
+   "time": 8.0
+  },
+  {
+   "input": "raw_beef",
+   "output": "cooked_beef",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "raw_porkchop",
+   "output": "cooked_porkchop",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "raw_chicken",
+   "output": "cooked_chicken",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "raw_mutton",
+   "output": "cooked_mutton",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "raw_rabbit",
+   "output": "cooked_rabbit",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "raw_fish",
+   "output": "cooked_fish",
+   "xp": 0.35,
+   "time": 8.0
+  },
+  {
+   "input": "ember_ore",
+   "output": "ember_shard",
+   "xp": 1.0,
+   "time": 8.0
+  },
+  {
+   "input": "scorched_sand",
+   "output": "glass",
+   "xp": 0.1,
+   "time": 8.0
+  },
+  {
+   "input": "stone",
+   "output": "stone_bricks",
+   "xp": 0.1,
+   "time": 8.0
+  },
+  {
+   "input": "clay",
+   "output": "bricks",
+   "xp": 0.3,
+   "time": 8.0
+  },
+  {
+   "input": "wheat",
+   "output": "bread",
+   "xp": 0.2,
+   "time": 8.0
+  }
+ ],
+ "tags": {
+  "planks": [
+   "oak_planks",
+   "birch_planks",
+   "spruce_planks",
+   "mystic_planks"
+  ],
+  "logs": [
+   "oak_log",
+   "birch_log",
+   "spruce_log",
+   "mystic_log"
+  ],
+  "coal": [
+   "coal",
+   "charcoal"
+  ],
+  "wool": [
+   "wool_white",
+   "wool_red",
+   "wool_blue",
+   "wool_yellow",
+   "wool_green",
+   "wool_black"
+  ]
+ },
+ "trades": {
+  "farmer": {
+   "display": "Fazendeiro",
+   "trades": [
+    {
+     "give": "wheat",
+     "give_count": 20,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "bread",
+     "get_count": 6,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "apple",
+     "get_count": 4,
+     "level": 0
+    },
+    {
+     "give": "pumpkin",
+     "give_count": 6,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 2,
+     "get": "wheat_seeds",
+     "get_count": 16,
+     "level": 0
+    }
+   ]
+  },
+  "blacksmith": {
+   "display": "Ferreiro",
+   "trades": [
+    {
+     "give": "coal",
+     "give_count": 15,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "iron_ingot",
+     "get_count": 2,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 4,
+     "get": "iron_pickaxe",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 6,
+     "get": "iron_sword",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 9,
+     "get": "iron_chestplate",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 12,
+     "get": "diamond",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "iron_ingot",
+     "give_count": 6,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    }
+   ]
+  },
+  "librarian": {
+   "display": "Bibliotecário",
+   "trades": [
+    {
+     "give": "leather",
+     "give_count": 6,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 2,
+     "get": "bookshelf",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 3,
+     "get": "xp_bottle",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "glass",
+     "get_count": 6,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 2,
+     "get": "lumen_crystal",
+     "get_count": 2,
+     "level": 0
+    }
+   ]
+  },
+  "fisherman": {
+   "display": "Pescador",
+   "trades": [
+    {
+     "give": "raw_fish",
+     "give_count": 6,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "cooked_fish",
+     "get_count": 6,
+     "level": 0
+    },
+    {
+     "give": "string",
+     "give_count": 15,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 2,
+     "get": "bucket",
+     "get_count": 1,
+     "level": 0
+    }
+   ]
+  },
+  "cleric": {
+   "display": "Clérigo",
+   "trades": [
+    {
+     "give": "rotten_flesh",
+     "give_count": 20,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "bone_meal",
+     "get_count": 6,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 6,
+     "get": "golden_apple",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "spider_eye",
+     "give_count": 4,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 10,
+     "get": "ember_portal",
+     "get_count": 1,
+     "level": 0
+    }
+   ]
+  },
+  "butcher": {
+   "display": "Açougueiro",
+   "trades": [
+    {
+     "give": "raw_beef",
+     "give_count": 10,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "raw_porkchop",
+     "give_count": 10,
+     "get": "emerald",
+     "get_count": 1,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "cooked_porkchop",
+     "get_count": 5,
+     "level": 0
+    },
+    {
+     "give": "emerald",
+     "give_count": 1,
+     "get": "cooked_beef",
+     "get_count": 5,
+     "level": 0
+    }
+   ]
+  }
+ }
+}

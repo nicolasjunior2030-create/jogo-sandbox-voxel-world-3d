@@ -1,0 +1,803 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "name": "wooden_pickaxe",
+   "display": "Picareta de Madeira",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "speed": 2.0,
+   "durability": 59,
+   "damage": 2.0,
+   "fuel": 10
+  },
+  {
+   "name": "wooden_axe",
+   "display": "Machado de Madeira",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 0,
+   "speed": 2.0,
+   "durability": 59,
+   "damage": 3.0,
+   "fuel": 10
+  },
+  {
+   "name": "wooden_shovel",
+   "display": "Pá de Madeira",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 0,
+   "speed": 2.0,
+   "durability": 59,
+   "damage": 1.5,
+   "fuel": 10
+  },
+  {
+   "name": "wooden_sword",
+   "display": "Espada de Madeira",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 0,
+   "speed": 2.0,
+   "durability": 59,
+   "damage": 4.0,
+   "fuel": 10
+  },
+  {
+   "name": "wooden_hoe",
+   "display": "Enxada de Madeira",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 0,
+   "speed": 2.0,
+   "durability": 59,
+   "damage": 1.0,
+   "fuel": 10
+  },
+  {
+   "name": "stone_pickaxe",
+   "display": "Picareta de Pedra",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "speed": 4.0,
+   "durability": 131,
+   "damage": 2.5,
+   "fuel": 0
+  },
+  {
+   "name": "stone_axe",
+   "display": "Machado de Pedra",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 1,
+   "speed": 4.0,
+   "durability": 131,
+   "damage": 3.5,
+   "fuel": 0
+  },
+  {
+   "name": "stone_shovel",
+   "display": "Pá de Pedra",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 1,
+   "speed": 4.0,
+   "durability": 131,
+   "damage": 2.0,
+   "fuel": 0
+  },
+  {
+   "name": "stone_sword",
+   "display": "Espada de Pedra",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 1,
+   "speed": 4.0,
+   "durability": 131,
+   "damage": 5.0,
+   "fuel": 0
+  },
+  {
+   "name": "stone_hoe",
+   "display": "Enxada de Pedra",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 1,
+   "speed": 4.0,
+   "durability": 131,
+   "damage": 1.5,
+   "fuel": 0
+  },
+  {
+   "name": "iron_pickaxe",
+   "display": "Picareta de Ferro",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 2,
+   "speed": 6.0,
+   "durability": 250,
+   "damage": 3.0,
+   "fuel": 0
+  },
+  {
+   "name": "iron_axe",
+   "display": "Machado de Ferro",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 2,
+   "speed": 6.0,
+   "durability": 250,
+   "damage": 4.0,
+   "fuel": 0
+  },
+  {
+   "name": "iron_shovel",
+   "display": "Pá de Ferro",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 2,
+   "speed": 6.0,
+   "durability": 250,
+   "damage": 2.5,
+   "fuel": 0
+  },
+  {
+   "name": "iron_sword",
+   "display": "Espada de Ferro",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 2,
+   "speed": 6.0,
+   "durability": 250,
+   "damage": 6.0,
+   "fuel": 0
+  },
+  {
+   "name": "iron_hoe",
+   "display": "Enxada de Ferro",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 2,
+   "speed": 6.0,
+   "durability": 250,
+   "damage": 2.0,
+   "fuel": 0
+  },
+  {
+   "name": "golden_pickaxe",
+   "display": "Picareta de Ouro",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "speed": 12.0,
+   "durability": 32,
+   "damage": 2.0,
+   "fuel": 0
+  },
+  {
+   "name": "golden_axe",
+   "display": "Machado de Ouro",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 0,
+   "speed": 12.0,
+   "durability": 32,
+   "damage": 3.0,
+   "fuel": 0
+  },
+  {
+   "name": "golden_shovel",
+   "display": "Pá de Ouro",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 0,
+   "speed": 12.0,
+   "durability": 32,
+   "damage": 1.5,
+   "fuel": 0
+  },
+  {
+   "name": "golden_sword",
+   "display": "Espada de Ouro",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 0,
+   "speed": 12.0,
+   "durability": 32,
+   "damage": 4.0,
+   "fuel": 0
+  },
+  {
+   "name": "golden_hoe",
+   "display": "Enxada de Ouro",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 0,
+   "speed": 12.0,
+   "durability": 32,
+   "damage": 1.0,
+   "fuel": 0
+  },
+  {
+   "name": "diamond_pickaxe",
+   "display": "Picareta de Diamante",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 3,
+   "speed": 8.0,
+   "durability": 1561,
+   "damage": 3.5,
+   "fuel": 0
+  },
+  {
+   "name": "diamond_axe",
+   "display": "Machado de Diamante",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 3,
+   "speed": 8.0,
+   "durability": 1561,
+   "damage": 4.5,
+   "fuel": 0
+  },
+  {
+   "name": "diamond_shovel",
+   "display": "Pá de Diamante",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 3,
+   "speed": 8.0,
+   "durability": 1561,
+   "damage": 3.0,
+   "fuel": 0
+  },
+  {
+   "name": "diamond_sword",
+   "display": "Espada de Diamante",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 3,
+   "speed": 8.0,
+   "durability": 1561,
+   "damage": 7.0,
+   "fuel": 0
+  },
+  {
+   "name": "diamond_hoe",
+   "display": "Enxada de Diamante",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 3,
+   "speed": 8.0,
+   "durability": 1561,
+   "damage": 2.5,
+   "fuel": 0
+  },
+  {
+   "name": "ember_pickaxe",
+   "display": "Picareta de Brasa",
+   "stack": 1,
+   "tool": "pickaxe",
+   "tool_level": 4,
+   "speed": 10.0,
+   "durability": 2031,
+   "damage": 5.0,
+   "fuel": 0
+  },
+  {
+   "name": "ember_axe",
+   "display": "Machado de Brasa",
+   "stack": 1,
+   "tool": "axe",
+   "tool_level": 4,
+   "speed": 10.0,
+   "durability": 2031,
+   "damage": 6.0,
+   "fuel": 0
+  },
+  {
+   "name": "ember_shovel",
+   "display": "Pá de Brasa",
+   "stack": 1,
+   "tool": "shovel",
+   "tool_level": 4,
+   "speed": 10.0,
+   "durability": 2031,
+   "damage": 4.5,
+   "fuel": 0
+  },
+  {
+   "name": "ember_sword",
+   "display": "Espada de Brasa",
+   "stack": 1,
+   "tool": "sword",
+   "tool_level": 4,
+   "speed": 10.0,
+   "durability": 2031,
+   "damage": 9.0,
+   "fuel": 0
+  },
+  {
+   "name": "ember_hoe",
+   "display": "Enxada de Brasa",
+   "stack": 1,
+   "tool": "hoe",
+   "tool_level": 4,
+   "speed": 10.0,
+   "durability": 2031,
+   "damage": 4.0,
+   "fuel": 0
+  },
+  {
+   "name": "leather_helmet",
+   "display": "Capacete de Couro",
+   "stack": 1,
+   "armor": 1,
+   "armor_slot": 0,
+   "durability": 80
+  },
+  {
+   "name": "leather_chestplate",
+   "display": "Peitoral de Couro",
+   "stack": 1,
+   "armor": 3,
+   "armor_slot": 1,
+   "durability": 80
+  },
+  {
+   "name": "leather_leggings",
+   "display": "Calças de Couro",
+   "stack": 1,
+   "armor": 2,
+   "armor_slot": 2,
+   "durability": 80
+  },
+  {
+   "name": "leather_boots",
+   "display": "Botas de Couro",
+   "stack": 1,
+   "armor": 1,
+   "armor_slot": 3,
+   "durability": 80
+  },
+  {
+   "name": "iron_helmet",
+   "display": "Capacete de Ferro",
+   "stack": 1,
+   "armor": 2,
+   "armor_slot": 0,
+   "durability": 240
+  },
+  {
+   "name": "iron_chestplate",
+   "display": "Peitoral de Ferro",
+   "stack": 1,
+   "armor": 6,
+   "armor_slot": 1,
+   "durability": 240
+  },
+  {
+   "name": "iron_leggings",
+   "display": "Calças de Ferro",
+   "stack": 1,
+   "armor": 4,
+   "armor_slot": 2,
+   "durability": 240
+  },
+  {
+   "name": "iron_boots",
+   "display": "Botas de Ferro",
+   "stack": 1,
+   "armor": 2,
+   "armor_slot": 3,
+   "durability": 240
+  },
+  {
+   "name": "golden_helmet",
+   "display": "Capacete de Ouro",
+   "stack": 1,
+   "armor": 2,
+   "armor_slot": 0,
+   "durability": 110
+  },
+  {
+   "name": "golden_chestplate",
+   "display": "Peitoral de Ouro",
+   "stack": 1,
+   "armor": 6,
+   "armor_slot": 1,
+   "durability": 110
+  },
+  {
+   "name": "golden_leggings",
+   "display": "Calças de Ouro",
+   "stack": 1,
+   "armor": 4,
+   "armor_slot": 2,
+   "durability": 110
+  },
+  {
+   "name": "golden_boots",
+   "display": "Botas de Ouro",
+   "stack": 1,
+   "armor": 2,
+   "armor_slot": 3,
+   "durability": 110
+  },
+  {
+   "name": "diamond_helmet",
+   "display": "Capacete de Diamante",
+   "stack": 1,
+   "armor": 3,
+   "armor_slot": 0,
+   "durability": 530
+  },
+  {
+   "name": "diamond_chestplate",
+   "display": "Peitoral de Diamante",
+   "stack": 1,
+   "armor": 9,
+   "armor_slot": 1,
+   "durability": 530
+  },
+  {
+   "name": "diamond_leggings",
+   "display": "Calças de Diamante",
+   "stack": 1,
+   "armor": 6,
+   "armor_slot": 2,
+   "durability": 530
+  },
+  {
+   "name": "diamond_boots",
+   "display": "Botas de Diamante",
+   "stack": 1,
+   "armor": 3,
+   "armor_slot": 3,
+   "durability": 530
+  },
+  {
+   "name": "apple",
+   "display": "Maçã",
+   "food": 4,
+   "saturation": 2.4
+  },
+  {
+   "name": "golden_apple",
+   "display": "Maçã Dourada",
+   "food": 4,
+   "saturation": 9.6,
+   "effects": [
+    {
+     "effect": "regeneration",
+     "time": 10,
+     "level": 2
+    },
+    {
+     "effect": "absorption",
+     "time": 60
+    }
+   ]
+  },
+  {
+   "name": "bread",
+   "display": "Pão",
+   "food": 5,
+   "saturation": 6.0
+  },
+  {
+   "name": "raw_beef",
+   "display": "Carne Crua",
+   "food": 3,
+   "saturation": 1.8
+  },
+  {
+   "name": "cooked_beef",
+   "display": "Bife",
+   "food": 8,
+   "saturation": 12.8
+  },
+  {
+   "name": "raw_porkchop",
+   "display": "Costeleta Crua",
+   "food": 3,
+   "saturation": 1.8
+  },
+  {
+   "name": "cooked_porkchop",
+   "display": "Costeleta Assada",
+   "food": 8,
+   "saturation": 12.8
+  },
+  {
+   "name": "raw_chicken",
+   "display": "Frango Cru",
+   "food": 2,
+   "saturation": 1.2,
+   "effects": [
+    {
+     "effect": "hunger",
+     "time": 15,
+     "chance": 0.3
+    }
+   ]
+  },
+  {
+   "name": "cooked_chicken",
+   "display": "Frango Assado",
+   "food": 6,
+   "saturation": 7.2
+  },
+  {
+   "name": "raw_mutton",
+   "display": "Carneiro Cru",
+   "food": 2,
+   "saturation": 1.2
+  },
+  {
+   "name": "cooked_mutton",
+   "display": "Carneiro Assado",
+   "food": 6,
+   "saturation": 9.6
+  },
+  {
+   "name": "raw_rabbit",
+   "display": "Coelho Cru",
+   "food": 3,
+   "saturation": 1.8
+  },
+  {
+   "name": "cooked_rabbit",
+   "display": "Coelho Assado",
+   "food": 5,
+   "saturation": 6.0
+  },
+  {
+   "name": "raw_fish",
+   "display": "Peixe Cru",
+   "food": 2,
+   "saturation": 0.4
+  },
+  {
+   "name": "cooked_fish",
+   "display": "Peixe Assado",
+   "food": 5,
+   "saturation": 6.0
+  },
+  {
+   "name": "sweet_berries",
+   "display": "Frutas Silvestres",
+   "food": 2,
+   "saturation": 0.4
+  },
+  {
+   "name": "mushroom_stew",
+   "display": "Ensopado de Cogumelos",
+   "food": 6,
+   "saturation": 7.2,
+   "stack": 1,
+   "returns": "bowl"
+  },
+  {
+   "name": "rotten_flesh",
+   "display": "Carne Podre",
+   "food": 4,
+   "saturation": 0.8,
+   "effects": [
+    {
+     "effect": "hunger",
+     "time": 20,
+     "chance": 0.8
+    }
+   ]
+  },
+  {
+   "name": "stick",
+   "display": "Graveto",
+   "fuel": 5
+  },
+  {
+   "name": "coal",
+   "display": "Carvão",
+   "fuel": 80,
+   "tags": [
+    "coal"
+   ]
+  },
+  {
+   "name": "charcoal",
+   "display": "Carvão Vegetal",
+   "fuel": 80,
+   "tags": [
+    "coal"
+   ]
+  },
+  {
+   "name": "iron_ingot",
+   "display": "Barra de Ferro"
+  },
+  {
+   "name": "gold_ingot",
+   "display": "Barra de Ouro"
+  },
+  {
+   "name": "diamond",
+   "display": "Diamante"
+  },
+  {
+   "name": "emerald",
+   "display": "Esmeralda"
+  },
+  {
+   "name": "flint",
+   "display": "Sílex"
+  },
+  {
+   "name": "ember_shard",
+   "display": "Fragmento de Brasa"
+  },
+  {
+   "name": "magma_crystal",
+   "display": "Cristal de Magma"
+  },
+  {
+   "name": "starlight_gem",
+   "display": "Gema Estelar"
+  },
+  {
+   "name": "void_essence",
+   "display": "Essência do Vazio"
+  },
+  {
+   "name": "clay_ball",
+   "display": "Bola de Argila"
+  },
+  {
+   "name": "brick",
+   "display": "Tijolo"
+  },
+  {
+   "name": "gunpowder",
+   "display": "Pólvora"
+  },
+  {
+   "name": "wheat",
+   "display": "Trigo"
+  },
+  {
+   "name": "wheat_seeds",
+   "display": "Sementes",
+   "places": "wheat_0"
+  },
+  {
+   "name": "leather",
+   "display": "Couro"
+  },
+  {
+   "name": "feather",
+   "display": "Pena"
+  },
+  {
+   "name": "string",
+   "display": "Linha"
+  },
+  {
+   "name": "bone",
+   "display": "Osso"
+  },
+  {
+   "name": "bone_meal",
+   "display": "Farinha de Osso",
+   "use": "bone_meal"
+  },
+  {
+   "name": "spider_eye",
+   "display": "Olho de Aranha",
+   "food": 2,
+   "saturation": 3.2,
+   "effects": [
+    {
+     "effect": "poison",
+     "time": 5
+    }
+   ]
+  },
+  {
+   "name": "egg",
+   "display": "Ovo",
+   "stack": 16,
+   "use": "throw_egg"
+  },
+  {
+   "name": "arrow",
+   "display": "Flecha"
+  },
+  {
+   "name": "bow",
+   "display": "Arco",
+   "stack": 1,
+   "use": "bow",
+   "durability": 384
+  },
+  {
+   "name": "bucket",
+   "display": "Balde",
+   "stack": 16,
+   "use": "bucket"
+  },
+  {
+   "name": "water_bucket",
+   "display": "Balde de Água",
+   "stack": 1,
+   "use": "place_liquid",
+   "places": "water",
+   "returns": "bucket"
+  },
+  {
+   "name": "lava_bucket",
+   "display": "Balde de Lava",
+   "stack": 1,
+   "use": "place_liquid",
+   "places": "lava",
+   "returns": "bucket",
+   "fuel": 1000
+  },
+  {
+   "name": "milk_bucket",
+   "display": "Balde de Leite",
+   "stack": 1,
+   "use": "drink_milk",
+   "returns": "bucket"
+  },
+  {
+   "name": "shears",
+   "display": "Tesoura",
+   "stack": 1,
+   "tool": "shears",
+   "tool_level": 2,
+   "speed": 5.0,
+   "durability": 238
+  },
+  {
+   "name": "flint_and_steel",
+   "display": "Isqueiro",
+   "stack": 1,
+   "use": "ignite",
+   "durability": 64
+  },
+  {
+   "name": "bowl",
+   "display": "Tigela",
+   "fuel": 5
+  },
+  {
+   "name": "xp_bottle",
+   "display": "Frasco de Experiência",
+   "use": "xp_bottle"
+  },
+  {
+   "name": "ladder",
+   "display": "Escada de Mão",
+   "places": "ladder",
+   "fuel": 15
+  },
+  {
+   "name": "oak_door",
+   "display": "Porta de Carvalho",
+   "places": "door"
+  },
+  {
+   "name": "oak_stairs",
+   "display": "Escada de Carvalho",
+   "places": "oak_stairs"
+  },
+  {
+   "name": "cobblestone_stairs",
+   "display": "Escada de Pedregulho",
+   "places": "cobblestone_stairs"
+  }
+ ]
+}

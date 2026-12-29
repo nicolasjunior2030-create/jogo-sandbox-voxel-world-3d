@@ -1,0 +1,75 @@
+; Voxel World 3D - Godot 4 project
+config_version=5
+
+[application]
+
+config/name="Voxel World 3D"
+config/description="Sandbox 3D de sobrevivência, exploração, mineração e construção em blocos."
+config/version="0.1.0"
+run/main_scene="res://scenes/ui/main_menu.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.08, 0.1, 0.16, 1)
+boot_splash/show_image=false
+run/max_fps=0
+config/use_custom_user_dir=true
+config/custom_user_dir_name="VoxelWorld3D"
+
+[autoload]
+
+Log="*res://autoload/log.gd"
+Registry="*res://autoload/registry.gd"
+Settings="*res://autoload/settings.gd"
+Game="*res://autoload/game.gd"
+Audio="*res://autoload/audio.gd"
+SaveManager="*res://scripts/saving/save_manager.gd"
+Net="*res://scripts/multiplayer/network_manager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/vsync/vsync_mode=1
+
+[gui]
+
+common/drop_mouse_on_gui_input_disabled=true
+theme/default_font_antialiasing=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=false
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+environment/defaults/default_clear_color=Color(0.5, 0.7, 1, 1)
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=1024
+
+[shader_globals]
+
+daylight={
+"type": "float",
+"value": 1.0
+}
+sky_light_color={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+brightness={
+"type": "float",
+"value": 0.5
+}

@@ -1,0 +1,2345 @@
+{
+ "version": 1,
+ "blocks": [
+  {
+   "id": 0,
+   "name": "air",
+   "display": "Ar",
+   "tex": {
+    "all": "stone"
+   },
+   "render": "none",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "item": false
+  },
+  {
+   "id": 1,
+   "name": "grass",
+   "display": "Grama",
+   "tex": {
+    "top": "grass_top",
+    "side": "grass_side",
+    "bottom": "dirt"
+   },
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": "dirt",
+   "sound": "grass",
+   "tint": "grass_top"
+  },
+  {
+   "id": 2,
+   "name": "dirt",
+   "display": "Terra",
+   "tex": {
+    "all": "dirt"
+   },
+   "hardness": 0.5,
+   "tool": "shovel",
+   "sound": "dirt"
+  },
+  {
+   "id": 3,
+   "name": "stone",
+   "display": "Pedra",
+   "tex": {
+    "all": "stone"
+   },
+   "hardness": 1.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "cobblestone",
+   "sound": "stone"
+  },
+  {
+   "id": 4,
+   "name": "cobblestone",
+   "display": "Pedregulho",
+   "tex": {
+    "all": "cobblestone"
+   },
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 5,
+   "name": "sand",
+   "display": "Areia",
+   "tex": {
+    "all": "sand"
+   },
+   "hardness": 0.5,
+   "tool": "shovel",
+   "falling": true,
+   "sound": "sand"
+  },
+  {
+   "id": 6,
+   "name": "gravel",
+   "display": "Cascalho",
+   "tex": {
+    "all": "gravel"
+   },
+   "hardness": 0.6,
+   "tool": "shovel",
+   "falling": true,
+   "sound": "gravel",
+   "drops": [
+    {
+     "item": "gravel",
+     "chance": 0.9
+    },
+    {
+     "item": "flint",
+     "chance": 0.1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "oak_log",
+   "display": "Tronco de Carvalho",
+   "tex": {
+    "top": "oak_log_top",
+    "side": "oak_log_side",
+    "bottom": "oak_log_top"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 8,
+   "name": "oak_leaves",
+   "display": "Folhas de Carvalho",
+   "tex": {
+    "all": "oak_leaves"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "sound": "grass",
+   "tint": "all",
+   "sky_block": false,
+   "drops": [
+    {
+     "item": "oak_sapling",
+     "chance": 0.06
+    },
+    {
+     "item": "apple",
+     "chance": 0.02
+    },
+    {
+     "item": "stick",
+     "chance": 0.03
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "oak_planks",
+   "display": "Tábuas de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 10,
+   "name": "water",
+   "display": "Água",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 8,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 11,
+   "name": "water_flow_7",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 7,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 12,
+   "name": "water_flow_6",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 6,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 13,
+   "name": "water_flow_5",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 5,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 14,
+   "name": "water_flow_4",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 4,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 15,
+   "name": "water_flow_3",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 3,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 16,
+   "name": "water_flow_2",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 2,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 17,
+   "name": "water_flow_1",
+   "display": "Água corrente",
+   "tex": {
+    "all": "water"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "water",
+   "level": 1,
+   "item": false,
+   "replaceable": true,
+   "sky_block": false
+  },
+  {
+   "id": 18,
+   "name": "lava",
+   "display": "Lava",
+   "tex": {
+    "all": "lava"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "lava",
+   "level": 4,
+   "light": 15,
+   "item": false,
+   "replaceable": true,
+   "damage": 4,
+   "sky_block": false
+  },
+  {
+   "id": 19,
+   "name": "lava_flow_3",
+   "display": "Lava corrente",
+   "tex": {
+    "all": "lava"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "lava",
+   "level": 3,
+   "light": 13,
+   "item": false,
+   "replaceable": true,
+   "damage": 4,
+   "sky_block": false
+  },
+  {
+   "id": 20,
+   "name": "lava_flow_2",
+   "display": "Lava corrente",
+   "tex": {
+    "all": "lava"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "lava",
+   "level": 2,
+   "light": 13,
+   "item": false,
+   "replaceable": true,
+   "damage": 4,
+   "sky_block": false
+  },
+  {
+   "id": 21,
+   "name": "lava_flow_1",
+   "display": "Lava corrente",
+   "tex": {
+    "all": "lava"
+   },
+   "render": "liquid",
+   "solid": false,
+   "opaque": false,
+   "hardness": -1,
+   "liquid": "lava",
+   "level": 1,
+   "light": 13,
+   "item": false,
+   "replaceable": true,
+   "damage": 4,
+   "sky_block": false
+  },
+  {
+   "id": 22,
+   "name": "coal_ore",
+   "display": "Minério de Carvão",
+   "tex": {
+    "all": "coal_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "coal",
+   "xp": 1,
+   "sound": "stone"
+  },
+  {
+   "id": 23,
+   "name": "iron_ore",
+   "display": "Minério de Ferro",
+   "tex": {
+    "all": "iron_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "stone"
+  },
+  {
+   "id": 24,
+   "name": "gold_ore",
+   "display": "Minério de Ouro",
+   "tex": {
+    "all": "gold_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 2,
+   "sound": "stone"
+  },
+  {
+   "id": 25,
+   "name": "diamond_ore",
+   "display": "Minério de Diamante",
+   "tex": {
+    "all": "diamond_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 2,
+   "drops": "diamond",
+   "xp": 5,
+   "sound": "stone"
+  },
+  {
+   "id": 26,
+   "name": "emerald_ore",
+   "display": "Minério de Esmeralda",
+   "tex": {
+    "all": "emerald_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 2,
+   "drops": "emerald",
+   "xp": 5,
+   "sound": "stone"
+  },
+  {
+   "id": 27,
+   "name": "ice",
+   "display": "Gelo",
+   "tex": {
+    "all": "ice"
+   },
+   "render": "translucent",
+   "opaque": false,
+   "hardness": 0.5,
+   "tool": "pickaxe",
+   "drops": "",
+   "slippery": true,
+   "sound": "glass",
+   "sky_block": false
+  },
+  {
+   "id": 28,
+   "name": "snow",
+   "display": "Bloco de Neve",
+   "tex": {
+    "all": "snow"
+   },
+   "hardness": 0.2,
+   "tool": "shovel",
+   "sound": "snow"
+  },
+  {
+   "id": 29,
+   "name": "snowy_grass",
+   "display": "Grama com Neve",
+   "tex": {
+    "top": "snow",
+    "side": "grass_snow_side",
+    "bottom": "dirt"
+   },
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": "dirt",
+   "sound": "snow"
+  },
+  {
+   "id": 30,
+   "name": "glass",
+   "display": "Vidro",
+   "tex": {
+    "all": "glass"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.3,
+   "drops": "",
+   "sound": "glass",
+   "cull_same": true,
+   "sky_block": false
+  },
+  {
+   "id": 31,
+   "name": "bricks",
+   "display": "Tijolos",
+   "tex": {
+    "all": "bricks"
+   },
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 32,
+   "name": "stone_bricks",
+   "display": "Tijolos de Pedra",
+   "tex": {
+    "all": "stone_bricks"
+   },
+   "hardness": 1.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 33,
+   "name": "mossy_cobblestone",
+   "display": "Pedregulho Musgoso",
+   "tex": {
+    "all": "mossy_cobblestone"
+   },
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 34,
+   "name": "sandstone",
+   "display": "Arenito",
+   "tex": {
+    "top": "sandstone_top",
+    "side": "sandstone_side",
+    "bottom": "sandstone_top"
+   },
+   "hardness": 0.8,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 35,
+   "name": "clay",
+   "display": "Argila",
+   "tex": {
+    "all": "clay"
+   },
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": [
+    {
+     "item": "clay_ball",
+     "count": 4
+    }
+   ],
+   "sound": "dirt"
+  },
+  {
+   "id": 36,
+   "name": "bedrock",
+   "display": "Rocha Matriz",
+   "tex": {
+    "all": "bedrock"
+   },
+   "hardness": -1,
+   "sound": "stone"
+  },
+  {
+   "id": 37,
+   "name": "birch_log",
+   "display": "Tronco de Bétula",
+   "tex": {
+    "top": "birch_log_top",
+    "side": "birch_log_side",
+    "bottom": "birch_log_top"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 38,
+   "name": "birch_leaves",
+   "display": "Folhas de Bétula",
+   "tex": {
+    "all": "birch_leaves"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "sound": "grass",
+   "tint": "all",
+   "sky_block": false,
+   "drops": [
+    {
+     "item": "oak_sapling",
+     "chance": 0.05
+    },
+    {
+     "item": "stick",
+     "chance": 0.03
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "name": "birch_planks",
+   "display": "Tábuas de Bétula",
+   "tex": {
+    "all": "birch_planks"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 40,
+   "name": "spruce_log",
+   "display": "Tronco de Pinheiro",
+   "tex": {
+    "top": "spruce_log_top",
+    "side": "spruce_log_side",
+    "bottom": "spruce_log_top"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 41,
+   "name": "spruce_leaves",
+   "display": "Folhas de Pinheiro",
+   "tex": {
+    "all": "spruce_leaves"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "sound": "grass",
+   "tint": "all",
+   "sky_block": false,
+   "drops": [
+    {
+     "item": "oak_sapling",
+     "chance": 0.05
+    },
+    {
+     "item": "stick",
+     "chance": 0.03
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "name": "spruce_planks",
+   "display": "Tábuas de Pinheiro",
+   "tex": {
+    "all": "spruce_planks"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 43,
+   "name": "cactus",
+   "display": "Cacto",
+   "tex": {
+    "top": "cactus_top",
+    "side": "cactus_side",
+    "bottom": "cactus_top"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     1,
+     0,
+     1,
+     15,
+     16,
+     15
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.4,
+   "damage": 1,
+   "sound": "cloth",
+   "sky_block": true
+  },
+  {
+   "id": 44,
+   "name": "tall_grass",
+   "display": "Grama Alta",
+   "tex": {
+    "all": "tall_grass"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "replaceable": true,
+   "tint": "all",
+   "drops": [
+    {
+     "item": "wheat_seeds",
+     "chance": 0.15
+    }
+   ],
+   "sound": "grass",
+   "sky_block": false
+  },
+  {
+   "id": 45,
+   "name": "flower_red",
+   "display": "Papoula",
+   "tex": {
+    "all": "flower_red"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "sky_block": false
+  },
+  {
+   "id": 46,
+   "name": "flower_yellow",
+   "display": "Dente-de-leão",
+   "tex": {
+    "all": "flower_yellow"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "sky_block": false
+  },
+  {
+   "id": 47,
+   "name": "flower_blue",
+   "display": "Flor Azul",
+   "tex": {
+    "all": "flower_blue"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "sky_block": false
+  },
+  {
+   "id": 48,
+   "name": "dead_bush",
+   "display": "Arbusto Seco",
+   "tex": {
+    "all": "dead_bush"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "replaceable": true,
+   "drops": [
+    {
+     "item": "stick",
+     "count": [
+      0,
+      2
+     ]
+    }
+   ],
+   "sound": "grass",
+   "sky_block": false
+  },
+  {
+   "id": 49,
+   "name": "oak_sapling",
+   "display": "Muda",
+   "tex": {
+    "all": "oak_sapling"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "sky_block": false,
+   "sapling": true
+  },
+  {
+   "id": 50,
+   "name": "crafting_table",
+   "display": "Bancada de Trabalho",
+   "tex": {
+    "top": "crafting_table_top",
+    "side": "crafting_table_side",
+    "bottom": "oak_planks",
+    "front": "crafting_table_front"
+   },
+   "hardness": 2.5,
+   "tool": "axe",
+   "interact": "crafting_table",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 51,
+   "name": "furnace",
+   "display": "Fornalha",
+   "tex": {
+    "top": "furnace_top",
+    "side": "furnace_side",
+    "bottom": "furnace_top",
+    "front": "furnace_front"
+   },
+   "hardness": 3.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "interact": "furnace",
+   "sound": "stone"
+  },
+  {
+   "id": 52,
+   "name": "furnace_lit",
+   "display": "Fornalha Acesa",
+   "tex": {
+    "top": "furnace_top",
+    "side": "furnace_side",
+    "bottom": "furnace_top",
+    "front": "furnace_front_lit"
+   },
+   "hardness": 3.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "interact": "furnace",
+   "light": 13,
+   "drops": "furnace",
+   "item": false,
+   "sound": "stone"
+  },
+  {
+   "id": 53,
+   "name": "chest",
+   "display": "Baú",
+   "tex": {
+    "top": "chest_top",
+    "side": "chest_side",
+    "bottom": "chest_top",
+    "front": "chest_front"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     1,
+     0,
+     1,
+     15,
+     14,
+     15
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.5,
+   "tool": "axe",
+   "interact": "chest",
+   "sound": "wood",
+   "sky_block": true
+  },
+  {
+   "id": 54,
+   "name": "torch",
+   "display": "Tocha",
+   "tex": {
+    "all": "torch"
+   },
+   "render": "torch",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "light": 14,
+   "sound": "wood",
+   "sky_block": false,
+   "needs_support": true
+  },
+  {
+   "id": 55,
+   "name": "bookshelf",
+   "display": "Estante",
+   "tex": {
+    "top": "oak_planks",
+    "side": "bookshelf",
+    "bottom": "oak_planks"
+   },
+   "hardness": 1.5,
+   "tool": "axe",
+   "sound": "wood",
+   "drops": [
+    {
+     "item": "leather",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "name": "wool_white",
+   "display": "Lã Branca",
+   "tex": {
+    "all": "wool_white"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 57,
+   "name": "wool_red",
+   "display": "Lã Vermelha",
+   "tex": {
+    "all": "wool_red"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 58,
+   "name": "wool_blue",
+   "display": "Lã Azul",
+   "tex": {
+    "all": "wool_blue"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 59,
+   "name": "wool_yellow",
+   "display": "Lã Amarela",
+   "tex": {
+    "all": "wool_yellow"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 60,
+   "name": "wool_green",
+   "display": "Lã Verde",
+   "tex": {
+    "all": "wool_green"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 61,
+   "name": "wool_black",
+   "display": "Lã Preta",
+   "tex": {
+    "all": "wool_black"
+   },
+   "hardness": 0.8,
+   "tool": "shears",
+   "sound": "cloth",
+   "wool": true
+  },
+  {
+   "id": 62,
+   "name": "farmland",
+   "display": "Terra Arada",
+   "tex": {
+    "top": "farmland",
+    "side": "dirt",
+    "bottom": "dirt"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     15,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": "dirt",
+   "sound": "dirt",
+   "sky_block": true
+  },
+  {
+   "id": 63,
+   "name": "wheat_0",
+   "display": "Trigo",
+   "tex": {
+    "all": "wheat_0"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "item": false,
+   "drops": [
+    {
+     "item": "wheat_seeds",
+     "count": 1
+    }
+   ],
+   "crop": 0,
+   "sound": "grass",
+   "sky_block": false,
+   "needs_support": true
+  },
+  {
+   "id": 64,
+   "name": "wheat_1",
+   "display": "Trigo",
+   "tex": {
+    "all": "wheat_1"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "item": false,
+   "drops": [
+    {
+     "item": "wheat_seeds",
+     "count": 1
+    }
+   ],
+   "crop": 1,
+   "sound": "grass",
+   "sky_block": false,
+   "needs_support": true
+  },
+  {
+   "id": 65,
+   "name": "wheat_2",
+   "display": "Trigo",
+   "tex": {
+    "all": "wheat_2"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "item": false,
+   "drops": [
+    {
+     "item": "wheat_seeds",
+     "count": 1
+    }
+   ],
+   "crop": 2,
+   "sound": "grass",
+   "sky_block": false,
+   "needs_support": true
+  },
+  {
+   "id": 66,
+   "name": "wheat_3",
+   "display": "Trigo",
+   "tex": {
+    "all": "wheat_3"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "item": false,
+   "drops": [
+    {
+     "item": "wheat",
+     "count": 1
+    },
+    {
+     "item": "wheat_seeds",
+     "count": [
+      1,
+      3
+     ]
+    }
+   ],
+   "crop": 3,
+   "sound": "grass",
+   "sky_block": false,
+   "needs_support": true
+  },
+  {
+   "id": 67,
+   "name": "pumpkin",
+   "display": "Abóbora",
+   "tex": {
+    "top": "pumpkin_top",
+    "side": "pumpkin_side",
+    "bottom": "pumpkin_top",
+    "front": "pumpkin_face"
+   },
+   "hardness": 1.0,
+   "tool": "axe",
+   "sound": "wood"
+  },
+  {
+   "id": 68,
+   "name": "lumen_crystal",
+   "display": "Cristal de Lúmen",
+   "tex": {
+    "all": "lumen_crystal"
+   },
+   "hardness": 0.3,
+   "light": 15,
+   "sound": "glass",
+   "drops": [
+    {
+     "item": "lumen_crystal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "name": "obsidian",
+   "display": "Obsidiana",
+   "tex": {
+    "all": "obsidian"
+   },
+   "hardness": 50,
+   "tool": "pickaxe",
+   "tool_level": 3,
+   "sound": "stone"
+  },
+  {
+   "id": 70,
+   "name": "door_x_closed_lower",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_bottom"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     13,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "x",
+    "open": false,
+    "half": "lower"
+   },
+   "drops": "oak_door",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 71,
+   "name": "door_x_closed_upper",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_top"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     13,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "x",
+    "open": false,
+    "half": "upper"
+   },
+   "drops": "",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 72,
+   "name": "door_x_open_lower",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_bottom"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     3,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "x",
+    "open": true,
+    "half": "lower"
+   },
+   "drops": "oak_door",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 73,
+   "name": "door_x_open_upper",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_top"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     3,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "x",
+    "open": true,
+    "half": "upper"
+   },
+   "drops": "",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 74,
+   "name": "door_z_closed_lower",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_bottom"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     3,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "z",
+    "open": false,
+    "half": "lower"
+   },
+   "drops": "oak_door",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 75,
+   "name": "door_z_closed_upper",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_top"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     3,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "z",
+    "open": false,
+    "half": "upper"
+   },
+   "drops": "",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 76,
+   "name": "door_z_open_lower",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_bottom"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     16,
+     3
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "z",
+    "open": true,
+    "half": "lower"
+   },
+   "drops": "oak_door",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 77,
+   "name": "door_z_open_upper",
+   "display": "Porta",
+   "tex": {
+    "all": "oak_planks",
+    "door": "door_oak_top"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     16,
+     3
+    ]
+   ],
+   "opaque": false,
+   "hardness": 3.0,
+   "tool": "axe",
+   "interact": "door",
+   "door": {
+    "axis": "z",
+    "open": true,
+    "half": "upper"
+   },
+   "drops": "",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false
+  },
+  {
+   "id": 78,
+   "name": "fence",
+   "display": "Cerca",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "fence",
+   "boxes": [
+    [
+     6,
+     0,
+     6,
+     10,
+     16,
+     10
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fence": true,
+   "collision_height": 24,
+   "sky_block": false,
+   "fuel": 15
+  },
+  {
+   "id": 79,
+   "name": "ladder_n",
+   "display": "Escada de Mão",
+   "tex": {
+    "all": "ladder"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     16,
+     2
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.4,
+   "tool": "axe",
+   "climbable": true,
+   "drops": "ladder",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "two_sided": true
+  },
+  {
+   "id": 80,
+   "name": "ladder_e",
+   "display": "Escada de Mão",
+   "tex": {
+    "all": "ladder"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     14,
+     0,
+     0,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.4,
+   "tool": "axe",
+   "climbable": true,
+   "drops": "ladder",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "two_sided": true
+  },
+  {
+   "id": 81,
+   "name": "ladder_s",
+   "display": "Escada de Mão",
+   "tex": {
+    "all": "ladder"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     14,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.4,
+   "tool": "axe",
+   "climbable": true,
+   "drops": "ladder",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "two_sided": true
+  },
+  {
+   "id": 82,
+   "name": "ladder_w",
+   "display": "Escada de Mão",
+   "tex": {
+    "all": "ladder"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     2,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.4,
+   "tool": "axe",
+   "climbable": true,
+   "drops": "ladder",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "two_sided": true
+  },
+  {
+   "id": 83,
+   "name": "oak_stairs_n",
+   "display": "Escada de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     0,
+     16,
+     16,
+     8
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "drops": "oak_stairs",
+   "item": false,
+   "sound": "wood",
+   "sky_block": true
+  },
+  {
+   "id": 84,
+   "name": "oak_stairs_e",
+   "display": "Escada de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     8,
+     8,
+     0,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "drops": "oak_stairs",
+   "item": false,
+   "sound": "wood",
+   "sky_block": true
+  },
+  {
+   "id": 85,
+   "name": "oak_stairs_s",
+   "display": "Escada de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     8,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "drops": "oak_stairs",
+   "item": false,
+   "sound": "wood",
+   "sky_block": true
+  },
+  {
+   "id": 86,
+   "name": "oak_stairs_w",
+   "display": "Escada de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     0,
+     8,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "drops": "oak_stairs",
+   "item": false,
+   "sound": "wood",
+   "sky_block": true
+  },
+  {
+   "id": 87,
+   "name": "cobblestone_stairs_n",
+   "display": "Escada de Pedregulho",
+   "tex": {
+    "all": "cobblestone"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     0,
+     16,
+     16,
+     8
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "cobblestone_stairs",
+   "item": false,
+   "sound": "stone",
+   "sky_block": true
+  },
+  {
+   "id": 88,
+   "name": "cobblestone_stairs_e",
+   "display": "Escada de Pedregulho",
+   "tex": {
+    "all": "cobblestone"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     8,
+     8,
+     0,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "cobblestone_stairs",
+   "item": false,
+   "sound": "stone",
+   "sky_block": true
+  },
+  {
+   "id": 89,
+   "name": "cobblestone_stairs_s",
+   "display": "Escada de Pedregulho",
+   "tex": {
+    "all": "cobblestone"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     8,
+     16,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "cobblestone_stairs",
+   "item": false,
+   "sound": "stone",
+   "sky_block": true
+  },
+  {
+   "id": 90,
+   "name": "cobblestone_stairs_w",
+   "display": "Escada de Pedregulho",
+   "tex": {
+    "all": "cobblestone"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ],
+    [
+     0,
+     8,
+     0,
+     8,
+     16,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "cobblestone_stairs",
+   "item": false,
+   "sound": "stone",
+   "sky_block": true
+  },
+  {
+   "id": 91,
+   "name": "stone_slab",
+   "display": "Laje de Pedra",
+   "tex": {
+    "all": "stone_bricks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone",
+   "sky_block": true
+  },
+  {
+   "id": 92,
+   "name": "oak_slab",
+   "display": "Laje de Carvalho",
+   "tex": {
+    "all": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     8,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "sky_block": true,
+   "fuel": 7
+  },
+  {
+   "id": 93,
+   "name": "bed",
+   "display": "Cama",
+   "tex": {
+    "top": "bed_top",
+    "side": "bed_side",
+    "bottom": "oak_planks"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     9,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.2,
+   "interact": "bed",
+   "sound": "cloth",
+   "sky_block": false
+  },
+  {
+   "id": 94,
+   "name": "mushroom_red",
+   "display": "Cogumelo Vermelho",
+   "tex": {
+    "all": "mushroom_red"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "light": 1,
+   "sky_block": false
+  },
+  {
+   "id": 95,
+   "name": "mushroom_brown",
+   "display": "Cogumelo Marrom",
+   "tex": {
+    "all": "mushroom_brown"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 0,
+   "sound": "grass",
+   "light": 1,
+   "sky_block": false
+  },
+  {
+   "id": 96,
+   "name": "cobweb",
+   "display": "Teia",
+   "tex": {
+    "all": "cobweb"
+   },
+   "render": "cross",
+   "solid": false,
+   "opaque": false,
+   "hardness": 4.0,
+   "tool": "sword",
+   "drops": [
+    {
+     "item": "string",
+     "count": 1
+    }
+   ],
+   "slow": 0.25,
+   "sound": "cloth",
+   "sky_block": false
+  },
+  {
+   "id": 97,
+   "name": "iron_block",
+   "display": "Bloco de Ferro",
+   "tex": {
+    "all": "iron_block"
+   },
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "metal",
+   "fuel": 0
+  },
+  {
+   "id": 98,
+   "name": "gold_block",
+   "display": "Bloco de Ouro",
+   "tex": {
+    "all": "gold_block"
+   },
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "metal",
+   "fuel": 0
+  },
+  {
+   "id": 99,
+   "name": "diamond_block",
+   "display": "Bloco de Diamante",
+   "tex": {
+    "all": "diamond_block"
+   },
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "metal",
+   "fuel": 0
+  },
+  {
+   "id": 100,
+   "name": "emerald_block",
+   "display": "Bloco de Esmeralda",
+   "tex": {
+    "all": "emerald_block"
+   },
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "metal",
+   "fuel": 0
+  },
+  {
+   "id": 101,
+   "name": "coal_block",
+   "display": "Bloco de Carvão",
+   "tex": {
+    "all": "coal_block"
+   },
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 1,
+   "sound": "stone",
+   "fuel": 800
+  },
+  {
+   "id": 102,
+   "name": "mud",
+   "display": "Lama",
+   "tex": {
+    "all": "mud"
+   },
+   "hardness": 0.5,
+   "tool": "shovel",
+   "sound": "dirt",
+   "slow": 0.7
+  },
+  {
+   "id": 103,
+   "name": "path",
+   "display": "Caminho",
+   "tex": {
+    "top": "path_top",
+    "side": "dirt",
+    "bottom": "dirt"
+   },
+   "render": "box",
+   "boxes": [
+    [
+     0,
+     0,
+     0,
+     16,
+     15,
+     16
+    ]
+   ],
+   "opaque": false,
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": "dirt",
+   "sound": "grass",
+   "sky_block": true
+  },
+  {
+   "id": 104,
+   "name": "hay_bale",
+   "display": "Fardo de Feno",
+   "tex": {
+    "top": "hay_top",
+    "side": "hay_side",
+    "bottom": "hay_top"
+   },
+   "hardness": 0.5,
+   "sound": "grass",
+   "fuel": 40
+  },
+  {
+   "id": 105,
+   "name": "ashstone",
+   "display": "Pedra de Cinzas",
+   "tex": {
+    "all": "ashstone"
+   },
+   "hardness": 0.6,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 106,
+   "name": "basalt",
+   "display": "Basalto",
+   "tex": {
+    "top": "basalt_top",
+    "side": "basalt_side",
+    "bottom": "basalt_top"
+   },
+   "hardness": 1.5,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 107,
+   "name": "magma",
+   "display": "Bloco de Magma",
+   "tex": {
+    "all": "magma"
+   },
+   "hardness": 0.8,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "light": 6,
+   "damage": 1,
+   "sound": "stone"
+  },
+  {
+   "id": 108,
+   "name": "ember_ore",
+   "display": "Minério de Brasa",
+   "tex": {
+    "all": "ember_ore"
+   },
+   "hardness": 3.0,
+   "tool": "pickaxe",
+   "tool_level": 2,
+   "drops": "ember_shard",
+   "xp": 4,
+   "sound": "stone",
+   "light": 5
+  },
+  {
+   "id": 109,
+   "name": "scorched_sand",
+   "display": "Areia Queimada",
+   "tex": {
+    "all": "scorched_sand"
+   },
+   "hardness": 0.5,
+   "tool": "shovel",
+   "sound": "sand",
+   "slow": 0.6
+  },
+  {
+   "id": 110,
+   "name": "void_stone",
+   "display": "Pedra do Vazio",
+   "tex": {
+    "all": "void_stone"
+   },
+   "hardness": 2.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "sound": "stone"
+  },
+  {
+   "id": 111,
+   "name": "mystic_grass",
+   "display": "Grama Mística",
+   "tex": {
+    "top": "mystic_grass_top",
+    "side": "mystic_grass_side",
+    "bottom": "void_stone"
+   },
+   "hardness": 0.6,
+   "tool": "shovel",
+   "drops": "void_stone",
+   "sound": "grass"
+  },
+  {
+   "id": 112,
+   "name": "mystic_log",
+   "display": "Tronco Místico",
+   "tex": {
+    "top": "mystic_log_top",
+    "side": "mystic_log_side",
+    "bottom": "mystic_log_top"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 113,
+   "name": "mystic_leaves",
+   "display": "Folhas Místicas",
+   "tex": {
+    "all": "mystic_leaves"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 0.2,
+   "tool": "shears",
+   "sound": "grass",
+   "light": 4,
+   "sky_block": false,
+   "drops": [
+    {
+     "item": "sweet_berries",
+     "chance": 0.08
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "name": "crystal_block",
+   "display": "Bloco de Cristal",
+   "tex": {
+    "all": "crystal_block"
+   },
+   "render": "translucent",
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "light": 10,
+   "sound": "glass",
+   "sky_block": false
+  },
+  {
+   "id": 115,
+   "name": "starlight_ore",
+   "display": "Minério Estelar",
+   "tex": {
+    "all": "starlight_ore"
+   },
+   "hardness": 4.0,
+   "tool": "pickaxe",
+   "tool_level": 3,
+   "drops": "starlight_gem",
+   "xp": 8,
+   "sound": "stone",
+   "light": 7
+  },
+  {
+   "id": 116,
+   "name": "mystic_planks",
+   "display": "Tábuas Místicas",
+   "tex": {
+    "all": "mystic_planks"
+   },
+   "hardness": 2.0,
+   "tool": "axe",
+   "sound": "wood",
+   "fuel": 15
+  },
+  {
+   "id": 117,
+   "name": "ember_portal",
+   "display": "Portal de Brasa",
+   "tex": {
+    "all": "ember_portal"
+   },
+   "render": "translucent",
+   "solid": false,
+   "opaque": false,
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "light": 11,
+   "portal": "volcanic",
+   "sound": "glass",
+   "sky_block": false
+  },
+  {
+   "id": 118,
+   "name": "mystic_portal",
+   "display": "Portal Místico",
+   "tex": {
+    "all": "mystic_portal"
+   },
+   "render": "translucent",
+   "solid": false,
+   "opaque": false,
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "light": 11,
+   "portal": "mystic",
+   "sound": "glass",
+   "sky_block": false
+  },
+  {
+   "id": 119,
+   "name": "portal_frame",
+   "display": "Moldura de Portal",
+   "tex": {
+    "all": "portal_frame"
+   },
+   "hardness": -1,
+   "sound": "stone",
+   "item": false,
+   "light": 3
+  },
+  {
+   "id": 120,
+   "name": "ember_altar",
+   "display": "Altar de Brasa",
+   "tex": {
+    "top": "magma",
+    "side": "portal_frame",
+    "bottom": "magma"
+   },
+   "hardness": -1,
+   "interact": "altar",
+   "altar": "magma_golem",
+   "light": 9,
+   "sound": "stone",
+   "item": false
+  },
+  {
+   "id": 121,
+   "name": "mystic_altar",
+   "display": "Altar Místico",
+   "tex": {
+    "top": "crystal_block",
+    "side": "portal_frame",
+    "bottom": "crystal_block"
+   },
+   "hardness": -1,
+   "interact": "altar",
+   "altar": "void_warden",
+   "light": 9,
+   "sound": "stone",
+   "item": false
+  },
+  {
+   "id": 122,
+   "name": "spawner",
+   "display": "Gerador de Monstros",
+   "tex": {
+    "all": "spawner"
+   },
+   "render": "cutout",
+   "opaque": false,
+   "hardness": 5.0,
+   "tool": "pickaxe",
+   "tool_level": 0,
+   "drops": "",
+   "sound": "metal",
+   "item": false,
+   "sky_block": false
+  }
+ ]
+}

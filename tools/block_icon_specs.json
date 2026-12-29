@@ -1,0 +1,499 @@
+{
+ "grass": {
+  "kind": "cube",
+  "top": "grass_top",
+  "side": "grass_side",
+  "front": "grass_side",
+  "tint_top": "grass"
+ },
+ "dirt": {
+  "kind": "cube",
+  "top": "dirt",
+  "side": "dirt",
+  "front": "dirt"
+ },
+ "stone": {
+  "kind": "cube",
+  "top": "stone",
+  "side": "stone",
+  "front": "stone"
+ },
+ "cobblestone": {
+  "kind": "cube",
+  "top": "cobblestone",
+  "side": "cobblestone",
+  "front": "cobblestone"
+ },
+ "sand": {
+  "kind": "cube",
+  "top": "sand",
+  "side": "sand",
+  "front": "sand"
+ },
+ "gravel": {
+  "kind": "cube",
+  "top": "gravel",
+  "side": "gravel",
+  "front": "gravel"
+ },
+ "oak_log": {
+  "kind": "cube",
+  "top": "oak_log_top",
+  "side": "oak_log_side",
+  "front": "oak_log_side"
+ },
+ "oak_leaves": {
+  "kind": "cube",
+  "top": "oak_leaves",
+  "side": "oak_leaves",
+  "front": "oak_leaves",
+  "tint_all": "leaf"
+ },
+ "oak_planks": {
+  "kind": "cube",
+  "top": "oak_planks",
+  "side": "oak_planks",
+  "front": "oak_planks"
+ },
+ "coal_ore": {
+  "kind": "cube",
+  "top": "coal_ore",
+  "side": "coal_ore",
+  "front": "coal_ore"
+ },
+ "iron_ore": {
+  "kind": "cube",
+  "top": "iron_ore",
+  "side": "iron_ore",
+  "front": "iron_ore"
+ },
+ "gold_ore": {
+  "kind": "cube",
+  "top": "gold_ore",
+  "side": "gold_ore",
+  "front": "gold_ore"
+ },
+ "diamond_ore": {
+  "kind": "cube",
+  "top": "diamond_ore",
+  "side": "diamond_ore",
+  "front": "diamond_ore"
+ },
+ "emerald_ore": {
+  "kind": "cube",
+  "top": "emerald_ore",
+  "side": "emerald_ore",
+  "front": "emerald_ore"
+ },
+ "ice": {
+  "kind": "cube",
+  "top": "ice",
+  "side": "ice",
+  "front": "ice"
+ },
+ "snow": {
+  "kind": "cube",
+  "top": "snow",
+  "side": "snow",
+  "front": "snow"
+ },
+ "snowy_grass": {
+  "kind": "cube",
+  "top": "snow",
+  "side": "grass_snow_side",
+  "front": "grass_snow_side"
+ },
+ "glass": {
+  "kind": "cube",
+  "top": "glass",
+  "side": "glass",
+  "front": "glass"
+ },
+ "bricks": {
+  "kind": "cube",
+  "top": "bricks",
+  "side": "bricks",
+  "front": "bricks"
+ },
+ "stone_bricks": {
+  "kind": "cube",
+  "top": "stone_bricks",
+  "side": "stone_bricks",
+  "front": "stone_bricks"
+ },
+ "mossy_cobblestone": {
+  "kind": "cube",
+  "top": "mossy_cobblestone",
+  "side": "mossy_cobblestone",
+  "front": "mossy_cobblestone"
+ },
+ "sandstone": {
+  "kind": "cube",
+  "top": "sandstone_top",
+  "side": "sandstone_side",
+  "front": "sandstone_side"
+ },
+ "clay": {
+  "kind": "cube",
+  "top": "clay",
+  "side": "clay",
+  "front": "clay"
+ },
+ "bedrock": {
+  "kind": "cube",
+  "top": "bedrock",
+  "side": "bedrock",
+  "front": "bedrock"
+ },
+ "birch_log": {
+  "kind": "cube",
+  "top": "birch_log_top",
+  "side": "birch_log_side",
+  "front": "birch_log_side"
+ },
+ "birch_leaves": {
+  "kind": "cube",
+  "top": "birch_leaves",
+  "side": "birch_leaves",
+  "front": "birch_leaves",
+  "tint_all": "leaf"
+ },
+ "birch_planks": {
+  "kind": "cube",
+  "top": "birch_planks",
+  "side": "birch_planks",
+  "front": "birch_planks"
+ },
+ "spruce_log": {
+  "kind": "cube",
+  "top": "spruce_log_top",
+  "side": "spruce_log_side",
+  "front": "spruce_log_side"
+ },
+ "spruce_leaves": {
+  "kind": "cube",
+  "top": "spruce_leaves",
+  "side": "spruce_leaves",
+  "front": "spruce_leaves",
+  "tint_all": "leaf"
+ },
+ "spruce_planks": {
+  "kind": "cube",
+  "top": "spruce_planks",
+  "side": "spruce_planks",
+  "front": "spruce_planks"
+ },
+ "cactus": {
+  "kind": "cube",
+  "top": "cactus_top",
+  "side": "cactus_side",
+  "front": "cactus_side"
+ },
+ "tall_grass": {
+  "kind": "sprite",
+  "tex": "tall_grass",
+  "tint": "grass"
+ },
+ "flower_red": {
+  "kind": "sprite",
+  "tex": "flower_red",
+  "tint": ""
+ },
+ "flower_yellow": {
+  "kind": "sprite",
+  "tex": "flower_yellow",
+  "tint": ""
+ },
+ "flower_blue": {
+  "kind": "sprite",
+  "tex": "flower_blue",
+  "tint": ""
+ },
+ "dead_bush": {
+  "kind": "sprite",
+  "tex": "dead_bush",
+  "tint": ""
+ },
+ "oak_sapling": {
+  "kind": "sprite",
+  "tex": "oak_sapling",
+  "tint": ""
+ },
+ "crafting_table": {
+  "kind": "cube",
+  "top": "crafting_table_top",
+  "side": "crafting_table_side",
+  "front": "crafting_table_front"
+ },
+ "furnace": {
+  "kind": "cube",
+  "top": "furnace_top",
+  "side": "furnace_side",
+  "front": "furnace_front"
+ },
+ "chest": {
+  "kind": "cube",
+  "top": "chest_top",
+  "side": "chest_side",
+  "front": "chest_front"
+ },
+ "torch": {
+  "kind": "sprite",
+  "tex": "torch",
+  "tint": ""
+ },
+ "bookshelf": {
+  "kind": "cube",
+  "top": "oak_planks",
+  "side": "bookshelf",
+  "front": "bookshelf"
+ },
+ "wool_white": {
+  "kind": "cube",
+  "top": "wool_white",
+  "side": "wool_white",
+  "front": "wool_white"
+ },
+ "wool_red": {
+  "kind": "cube",
+  "top": "wool_red",
+  "side": "wool_red",
+  "front": "wool_red"
+ },
+ "wool_blue": {
+  "kind": "cube",
+  "top": "wool_blue",
+  "side": "wool_blue",
+  "front": "wool_blue"
+ },
+ "wool_yellow": {
+  "kind": "cube",
+  "top": "wool_yellow",
+  "side": "wool_yellow",
+  "front": "wool_yellow"
+ },
+ "wool_green": {
+  "kind": "cube",
+  "top": "wool_green",
+  "side": "wool_green",
+  "front": "wool_green"
+ },
+ "wool_black": {
+  "kind": "cube",
+  "top": "wool_black",
+  "side": "wool_black",
+  "front": "wool_black"
+ },
+ "farmland": {
+  "kind": "cube",
+  "top": "farmland",
+  "side": "dirt",
+  "front": "dirt"
+ },
+ "pumpkin": {
+  "kind": "cube",
+  "top": "pumpkin_top",
+  "side": "pumpkin_side",
+  "front": "pumpkin_face"
+ },
+ "lumen_crystal": {
+  "kind": "cube",
+  "top": "lumen_crystal",
+  "side": "lumen_crystal"
+ },
+ "obsidian": {
+  "kind": "cube",
+  "top": "obsidian",
+  "side": "obsidian",
+  "front": "obsidian"
+ },
+ "fence": {
+  "kind": "cube",
+  "top": "oak_planks",
+  "side": "oak_planks",
+  "front": "oak_planks"
+ },
+ "stone_slab": {
+  "kind": "slab",
+  "top": "stone_bricks",
+  "side": "stone_bricks",
+  "front": "stone_bricks"
+ },
+ "oak_slab": {
+  "kind": "slab",
+  "top": "oak_planks",
+  "side": "oak_planks",
+  "front": "oak_planks"
+ },
+ "bed": {
+  "kind": "cube",
+  "top": "bed_top",
+  "side": "bed_side",
+  "front": "bed_side"
+ },
+ "mushroom_red": {
+  "kind": "sprite",
+  "tex": "mushroom_red",
+  "tint": ""
+ },
+ "mushroom_brown": {
+  "kind": "sprite",
+  "tex": "mushroom_brown",
+  "tint": ""
+ },
+ "cobweb": {
+  "kind": "sprite",
+  "tex": "cobweb",
+  "tint": ""
+ },
+ "iron_block": {
+  "kind": "cube",
+  "top": "iron_block",
+  "side": "iron_block",
+  "front": "iron_block"
+ },
+ "gold_block": {
+  "kind": "cube",
+  "top": "gold_block",
+  "side": "gold_block",
+  "front": "gold_block"
+ },
+ "diamond_block": {
+  "kind": "cube",
+  "top": "diamond_block",
+  "side": "diamond_block",
+  "front": "diamond_block"
+ },
+ "emerald_block": {
+  "kind": "cube",
+  "top": "emerald_block",
+  "side": "emerald_block",
+  "front": "emerald_block"
+ },
+ "coal_block": {
+  "kind": "cube",
+  "top": "coal_block",
+  "side": "coal_block",
+  "front": "coal_block"
+ },
+ "mud": {
+  "kind": "cube",
+  "top": "mud",
+  "side": "mud",
+  "front": "mud"
+ },
+ "path": {
+  "kind": "cube",
+  "top": "path_top",
+  "side": "dirt",
+  "front": "dirt"
+ },
+ "hay_bale": {
+  "kind": "cube",
+  "top": "hay_top",
+  "side": "hay_side",
+  "front": "hay_side"
+ },
+ "ashstone": {
+  "kind": "cube",
+  "top": "ashstone",
+  "side": "ashstone",
+  "front": "ashstone"
+ },
+ "basalt": {
+  "kind": "cube",
+  "top": "basalt_top",
+  "side": "basalt_side",
+  "front": "basalt_side"
+ },
+ "magma": {
+  "kind": "cube",
+  "top": "magma",
+  "side": "magma",
+  "front": "magma"
+ },
+ "ember_ore": {
+  "kind": "cube",
+  "top": "ember_ore",
+  "side": "ember_ore",
+  "front": "ember_ore"
+ },
+ "scorched_sand": {
+  "kind": "cube",
+  "top": "scorched_sand",
+  "side": "scorched_sand",
+  "front": "scorched_sand"
+ },
+ "void_stone": {
+  "kind": "cube",
+  "top": "void_stone",
+  "side": "void_stone",
+  "front": "void_stone"
+ },
+ "mystic_grass": {
+  "kind": "cube",
+  "top": "mystic_grass_top",
+  "side": "mystic_grass_side",
+  "front": "mystic_grass_side"
+ },
+ "mystic_log": {
+  "kind": "cube",
+  "top": "mystic_log_top",
+  "side": "mystic_log_side",
+  "front": "mystic_log_side"
+ },
+ "mystic_leaves": {
+  "kind": "cube",
+  "top": "mystic_leaves",
+  "side": "mystic_leaves",
+  "front": "mystic_leaves"
+ },
+ "crystal_block": {
+  "kind": "cube",
+  "top": "crystal_block",
+  "side": "crystal_block",
+  "front": "crystal_block"
+ },
+ "starlight_ore": {
+  "kind": "cube",
+  "top": "starlight_ore",
+  "side": "starlight_ore",
+  "front": "starlight_ore"
+ },
+ "mystic_planks": {
+  "kind": "cube",
+  "top": "mystic_planks",
+  "side": "mystic_planks",
+  "front": "mystic_planks"
+ },
+ "ember_portal": {
+  "kind": "cube",
+  "top": "ember_portal",
+  "side": "ember_portal",
+  "front": "ember_portal"
+ },
+ "mystic_portal": {
+  "kind": "cube",
+  "top": "mystic_portal",
+  "side": "mystic_portal",
+  "front": "mystic_portal"
+ },
+ "ladder": {
+  "kind": "sprite",
+  "tex": "ladder"
+ },
+ "oak_door": {
+  "kind": "sprite",
+  "tex": "door_oak_top"
+ },
+ "oak_stairs": {
+  "kind": "cube",
+  "top": "oak_planks",
+  "side": "oak_planks"
+ },
+ "cobblestone_stairs": {
+  "kind": "cube",
+  "top": "cobblestone",
+  "side": "cobblestone"
+ }
+}
