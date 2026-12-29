@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	if is_queued_for_deletion():   # the menu around it is being rebuilt
+		return
 	_building = true
 	for c in _tabs.get_children():
 		c.queue_free()
@@ -52,6 +54,13 @@ func _build() -> void:
 			_build())
 	row.add_child(_preset_btn)
 	g.add_child(row)
+	_check(g, "Economia de bateria", "battery_saver")
+	var cap: Dictionary = Settings.SAVER
+	var saver_info := UITheme.label(Lang.fmt("Limita a %d FPS (%d com o jogo em segundo plano), a distância a %d chunks e a resolução a %d%%, e reduz partículas e criaturas. As escolhas abaixo voltam quando você desligar.", [
+		cap["max_fps"], Settings.BACKGROUND_FPS, cap["render_distance"], roundi(float(cap["resolution_scale"]) * 100.0)]), 15, UITheme.C_TEXT_DIM)
+	saver_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	saver_info.custom_minimum_size = Vector2(760, 0)
+	g.add_child(saver_info)
 	_sync_preset()
 	_slider(g, "Distância de renderização (chunks)", "render_distance", 2, 12, 1)
 	_slider(g, "Escala de resolução 3D", "resolution_scale", 0.4, 1.0, 0.05)
@@ -73,8 +82,8 @@ func _build() -> void:
 	_slider(c, "Sensibilidade do mouse", "sensitivity", 0.05, 1.0, 0.01)
 	_slider(c, "Sensibilidade do toque", "touch_sensitivity", 0.05, 1.2, 0.01)
 	_check(c, "Inverter eixo vertical da câmera", "invert_y")
-	var tr := HBoxContainer.new()
-	tr.add_child(_name_label("Controles de toque"))
+	var trow := HBoxContainer.new()
+	trow.add_child(_name_label("Controles de toque"))
 	var ob := OptionButton.new()
 	for o in ["Automático", "Sempre ligados", "Desligados"]:
 		ob.add_item(o)
@@ -82,8 +91,8 @@ func _build() -> void:
 	ob.custom_minimum_size = Vector2(260, 46)
 	ob.focus_mode = Control.FOCUS_NONE
 	ob.item_selected.connect(func(i): Settings.set_v("touch_controls", ["auto", "on", "off"][i]))
-	tr.add_child(ob)
-	c.add_child(tr)
+	trow.add_child(ob)
+	c.add_child(trow)
 	_slider(c, "Tamanho dos botões", "button_scale", 0.6, 1.6, 0.05)
 	_slider(c, "Opacidade dos botões", "button_opacity", 0.15, 1.0, 0.05)
 	_check(c, "Modo canhoto (inverte os lados)", "left_handed")
@@ -106,6 +115,24 @@ func _build() -> void:
 	_slider(a, "Interface", "vol_ui", 0.0, 1.0, 0.05)
 	# ---------------- game
 	var j := _page("Jogo")
+	var lr := HBoxContainer.new()
+	var ll := _name_label("Idioma / Language")
+	ll.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	lr.add_child(ll)
+	var lob := OptionButton.new()
+	lob.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # each language in its own words
+	var codes: Array = Lang.LANGUAGES.keys()
+	for code in codes:
+		lob.add_item(Lang.LANGUAGES[code])
+	lob.selected = codes.find(str(Settings.get_v("language", "pt_BR")))
+	lob.custom_minimum_size = Vector2(300, 46)
+	lob.focus_mode = Control.FOCUS_NONE
+	lob.item_selected.connect(func(i):
+		if not _building:
+			Settings.set_v("language", codes[i])
+			_build.call_deferred())
+	lr.add_child(lob)
+	j.add_child(lr)
 	var nr := HBoxContainer.new()
 	nr.add_child(_name_label("Nome do jogador"))
 	var le := LineEdit.new()

@@ -45,7 +45,7 @@ func create_world(params: Dictionary) -> String:
 		mode = "survival"
 		difficulty = "peaceful"
 	var meta := {
-		"name": str(params.get("name", "Novo Mundo")).strip_edges().left(32),
+		"name": str(params.get("name", Lang.t("Novo Mundo"))).strip_edges().left(32),
 		"seed": seed_value,
 		"seed_text": seed_text,
 		"mode": mode,
@@ -68,7 +68,7 @@ func create_world(params: Dictionary) -> String:
 		"show_objectives": mode == "adventure",
 	}
 	if meta["name"] == "":
-		meta["name"] = "Novo Mundo"
+		meta["name"] = Lang.t("Novo Mundo")
 	return SaveManager.create_world(meta)
 
 
@@ -144,8 +144,8 @@ func _change_scene(path: String) -> void:
 
 
 static func mode_display(m: String) -> String:
-	return {"survival": "Sobrevivência", "creative": "Criativo", "adventure": "Aventura", "peaceful": "Pacífico", "spectator": "Espectador"}.get(m, m)
+	return Lang.t({"survival": "Sobrevivência", "creative": "Criativo", "adventure": "Aventura", "peaceful": "Pacífico", "spectator": "Espectador"}.get(m, m))
 
 
 static func difficulty_display(d: String) -> String:
-	return {"peaceful": "Pacífico", "easy": "Fácil", "normal": "Normal", "hard": "Difícil"}.get(d, d)
+	return Lang.t({"peaceful": "Pacífico", "easy": "Fácil", "normal": "Normal", "hard": "Difícil"}.get(d, d))

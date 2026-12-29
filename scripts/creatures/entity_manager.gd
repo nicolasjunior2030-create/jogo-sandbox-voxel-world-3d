@@ -126,7 +126,7 @@ func spawn_mob(type: String, pos: Vector3, data: Dictionary = {}, uid: int = 0) 
 
 
 func burst(pos: Vector3, color: Color, amount: int = 12, speed: float = 3.0) -> void:
-	var pf := float(Settings.get_v("particles", 0.7))
+	var pf := float(Settings.eff("particles", 0.7))
 	if pf <= 0.05:
 		return
 	var p: CPUParticles3D = _particles[_particle_idx]

@@ -49,6 +49,9 @@ func _run() -> int:
 	Settings.data["player_name"] = "Cliente"
 	Settings.data["render_distance"] = 3
 	Settings.data["touch_controls"] = "on"
+	# this player reads the game in English; the host plays in Portuguese
+	Settings.set_v("language", "en", false)
+	check(Lang.t("Jogar") == "Play", "client playing in English")
 	check(await wait_until(func(): return FileAccess.file_exists(sync_file("host_ready")), 120.0), "host ready")
 	var hf := FileAccess.open(sync_file("host_ready"), FileAccess.READ)
 	var pos_info: Array = hf.get_var()
@@ -157,7 +160,7 @@ func _run() -> int:
 		if n.scene_file_path == Game.MENU_SCENE:
 			seen["menu"] = true
 	var on_status := func(t: String):
-		if t.begins_with("Conectando"):
+		if t.begins_with("Conectando") or t.begins_with("Connecting"):   # this client plays in English
 			seen["connecting"] = true
 	tree.node_added.connect(on_added)
 	Net.status_changed.connect(on_status)
@@ -174,6 +177,19 @@ func _run() -> int:
 		check(p.inventory.count("emerald") == 3 and p.inventory.count("diamond") == 5, "inventory kept across the reconnection")
 		check(p.position.distance_to(before_pos) < 3.0, "back where it was (%s vs %s)" % [str(p.position), str(before_pos)])
 		check(Game.reconnect.is_empty() and Net.active, "connected again")
+		# dying: the host tells everyone, each player reads it in their own language
+		var news: Array = []
+		s.message.connect(func(m): news.append(m))
+		var tries := 0.0
+		while p.alive and tries < 10.0:
+			p.damage(1000.0, "lava")
+			await wait(0.2)
+			tries += 0.2
+		check(not p.alive, "the client's player died in lava")
+		check(await wait_until(func(): return news.has("Cliente tried to swim in lava"), 10.0),
+			"the host's message about it reads in English here (%s)" % str(news))
+		s.respawn_player()
+		await wait(0.5)
 	FileAccess.open(sync_file("client_reconnected"), FileAccess.WRITE).store_string("ok")
 	await wait_until(func(): return FileAccess.file_exists(sync_file("host_done")), 60.0)
 	Net.leave()

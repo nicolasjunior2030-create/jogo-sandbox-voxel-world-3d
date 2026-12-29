@@ -1021,7 +1021,7 @@ func interact(player: Node, held_id: String) -> Dictionary:
 				health = 20.0
 			_refresh_model_state()
 			manager.burst(center() + Vector3(0, 0.5, 0), Color(1.0, 0.3, 0.4), 12, 2.0)
-			return {"consume": 1, "msg": "%s domesticado!" % display}
+			return {"consume": 1, "msg": Lang.fmt("%s domesticado!", [[display]])}
 		manager.burst(center() + Vector3(0, 0.5, 0), Color(0.4, 0.4, 0.4), 6, 1.5)
 		return {"consume": 1}
 	# feeding / breeding

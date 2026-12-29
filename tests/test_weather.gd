@@ -101,7 +101,7 @@ func run(t: SceneTree) -> int:
 	check(w.drawn_columns() == 0, "no precipitation drawn with clear skies")
 
 	print("-- rain")
-	check(s.run_command("/clima chuva") == "Clima: chuva", "/clima chuva accepted")
+	check(Lang.unpack(s.run_command("/clima chuva")) == "Clima: chuva", "/clima chuva accepted")
 	check(w.kind == Weather.RAIN, "command started the rain")
 	check(msgs.has("Começou a chover."), "players are told it started raining")
 	await wait(1.0)
@@ -184,7 +184,7 @@ func run(t: SceneTree) -> int:
 	set_biome(OverworldGenerator.PLAINS)
 
 	print("-- thunderstorm")
-	check(s.run_command("/clima tempestade") == "Clima: tempestade", "/clima tempestade accepted")
+	check(Lang.unpack(s.run_command("/clima tempestade")) == "Clima: tempestade", "/clima tempestade accepted")
 	w.intensity = 1.0
 	w.storm = 1.0
 	await wait(0.6)
@@ -219,8 +219,8 @@ func run(t: SceneTree) -> int:
 	w.set_kind(Weather.RAIN, 100.0)
 	check(msgs.back() == "A tempestade passou.", "a storm turning into rain is announced as such")
 	w.set_kind(Weather.CLEAR, 600.0)
-	check(s.run_command("/clima") .begins_with("Clima atual: limpo"), "/clima alone tells the current weather")
-	check(s.run_command("/clima chuva", "Visitante").begins_with("Apenas o anfitrião"), "only the host can change the weather")
+	check(Lang.unpack(s.run_command("/clima")).begins_with("Clima atual: limpo"), "/clima alone tells the current weather")
+	check(Lang.unpack(s.run_command("/clima chuva", "Visitante")).begins_with("Apenas o anfitrião"), "only the host can change the weather")
 
 	print("-- save and load")
 	s.run_command("/clima tempestade 250")

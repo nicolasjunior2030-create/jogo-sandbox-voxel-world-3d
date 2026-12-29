@@ -10,6 +10,8 @@ var s
 var finished := false
 
 
+var lang_suffix := ""
+
 func wait(sec: float) -> void:
 	await tree.create_timer(sec).timeout
 
@@ -20,7 +22,7 @@ func shot(name: String) -> void:
 		await tree.process_frame
 	var img := tree.root.get_viewport().get_texture().get_image()
 	DirAccess.make_dir_recursive_absolute("user://test_shots")
-	img.save_png("user://test_shots/game_%s.png" % name)
+	img.save_png("user://test_shots/game_%s%s.png" % [name, lang_suffix])
 	print("shot ", name)
 	RenderingServer.render_loop_enabled = false
 
@@ -31,8 +33,17 @@ func wait_loaded() -> void:
 	await wait(1.5)
 
 
+## "-- --lang=en" after the test takes the pictures in that language.
+func _apply_lang_arg() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			Settings.set_v("language", a.substr(7), false)
+			lang_suffix = "_" + a.substr(7)
+
+
 func run(t: SceneTree) -> int:
 	tree = t
+	_apply_lang_arg()
 	RenderingServer.render_loop_enabled = false
 	Settings.data["touch_controls"] = "on"
 	Settings.data["render_distance"] = 6

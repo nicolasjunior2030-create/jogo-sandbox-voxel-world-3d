@@ -73,6 +73,7 @@ func sync() -> void:
 
 func _make_label() -> Label3D:
 	var l := Label3D.new()
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # the player's own words
 	l.font_size = 32
 	l.pixel_size = 0.003
 	l.outline_size = 0

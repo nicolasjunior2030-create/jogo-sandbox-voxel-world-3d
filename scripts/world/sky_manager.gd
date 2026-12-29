@@ -88,7 +88,7 @@ func _ready() -> void:
 func _apply_settings() -> void:
 	clouds.visible = bool(Settings.get_v("clouds", true)) and dimension == Voxel.DIM_OVERWORLD
 	env.fog_enabled = bool(Settings.get_v("fog", true)) or dimension != Voxel.DIM_OVERWORLD
-	var rd := float(Settings.get_v("render_distance", 6))
+	var rd := float(Settings.eff("render_distance", 6))
 	_fog_base = rd * 16.0
 
 

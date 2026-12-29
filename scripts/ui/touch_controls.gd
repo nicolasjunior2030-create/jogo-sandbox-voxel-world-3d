@@ -345,6 +345,18 @@ func _button_at_edit(p: Vector2) -> String:
 
 
 # ------------------------------------------------------------------ drawing
+
+## The word under a button, in the current language (drawn text is not
+## translated by the engine).
+func button_label(n: String) -> String:
+	var lbl: String = LABELS.get(n, "")
+	if session and session.player and session.player.flying and n == "jump":
+		lbl = "Subir"
+	elif session and session.player and session.player.flying and n == "sneak":
+		lbl = "Descer"
+	return Lang.t(lbl) if lbl != "" else ""
+
+
 func _draw() -> void:
 	if session == null:
 		return
@@ -368,17 +380,13 @@ func _draw() -> void:
 		draw_circle(c, r, bg)
 		draw_arc(c, r, 0, TAU, 40, Color(1, 1, 1, 0.55 * op), 2.5, true)
 		_draw_icon(n, c, r, Color(1, 1, 1, 0.9 * minf(1.0, op * 1.5)))
-		var lbl: String = LABELS[n]
-		if session.player.flying and n == "jump":
-			lbl = "Subir"
-		elif session.player.flying and n == "sneak":
-			lbl = "Descer"
+		var lbl := button_label(n)
 		if lbl != "" and r > 36.0:
 			var fs := int(13 * _scale())
 			var w := _font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(_font, c + Vector2(-w / 2, r + fs + 2), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.7 * op * 1.4))
 	if editing:
-		var msg := "Arraste os botões para reposicioná-los"
+		var msg := Lang.t("Arraste os botões para reposicioná-los")
 		var w := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		draw_string(_font, Vector2(size.x / 2 - w / 2, size.y * 0.35), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UITheme.C_GOLD)
 

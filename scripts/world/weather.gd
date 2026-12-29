@@ -67,7 +67,7 @@ func _ready() -> void:
 
 
 func _apply_settings() -> void:
-	_radius = roundi(lerpf(7.0, 14.0, clampf(float(Settings.get_v("particles", 0.7)), 0.0, 1.0)))
+	_radius = roundi(lerpf(7.0, 14.0, clampf(float(Settings.eff("particles", 0.7)), 0.0, 1.0)))
 	var n := 0
 	for dz in range(-_radius, _radius + 1):
 		for dx in range(-_radius, _radius + 1):

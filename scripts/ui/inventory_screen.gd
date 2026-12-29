@@ -328,19 +328,19 @@ func _show_recipe_detail() -> void:
 		row.add_child(s)
 		var need := int(r["ingredients"][ing])
 		var have := inv.count(ing)
-		var name: String = Registry.item_display(ing) if not ing.begins_with("#") else {"#planks": "Tábuas (qualquer)", "#logs": "Troncos (qualquer)", "#coal": "Carvão", "#wool": "Lã (qualquer)"}.get(ing, ing)
+		var name: String = Registry.item_display(ing) if not ing.begins_with("#") else Lang.t({"#planks": "Tábuas (qualquer)", "#logs": "Troncos (qualquer)", "#coal": "Carvão", "#wool": "Lã (qualquer)"}.get(ing, ing))
 		row.add_child(UITheme.label("%s  %d/%d" % [name, mini(have, need), need], 17, UITheme.C_ACCENT if have >= need else UITheme.C_DANGER))
 		_recipe_detail.add_child(row)
 	var it := Registry.item(r["result"])
 	var desc := ""
 	if it.has("damage") and float(it["damage"]) > 0:
-		desc += "Dano: %.0f  " % (1.0 + float(it["damage"]))
+		desc += Lang.fmt("Dano: %.0f  ", [1.0 + float(it["damage"])])
 	if it.has("durability"):
-		desc += "Durabilidade: %d  " % int(it["durability"])
+		desc += Lang.fmt("Durabilidade: %d  ", [int(it["durability"])])
 	if it.has("armor"):
-		desc += "Armadura: +%d  " % int(it["armor"])
+		desc += Lang.fmt("Armadura: +%d  ", [int(it["armor"])])
 	if it.has("food"):
-		desc += "Alimento: +%d" % int(it["food"])
+		desc += Lang.fmt("Alimento: +%d", [int(it["food"])])
 	if desc != "":
 		_recipe_detail.add_child(UITheme.label(desc, 15, UITheme.C_TEXT_DIM))
 	var can := Crafting.can_craft(r, inv)
@@ -348,7 +348,7 @@ func _show_recipe_detail() -> void:
 	b1.disabled = not can
 	_recipe_detail.add_child(b1)
 	var mx := Crafting.max_crafts(r, inv)
-	var b2 := UITheme.button("Fabricar tudo (%d)" % mx, func(): _craft(r, mx), 0, 50)
+	var b2 := UITheme.button(Lang.fmt("Fabricar tudo (%d)", [mx]), func(): _craft(r, mx), 0, 50)
 	b2.disabled = mx <= 1
 	_recipe_detail.add_child(b2)
 
@@ -484,11 +484,11 @@ func _build_furnace() -> void:
 
 func _build_trade() -> void:
 	var t := trade_info
-	_title.text = "Comércio — %s" % t.get("profession", "Aldeão")
-	var line := UITheme.label("“%s”" % t.get("line", ""), 19, UITheme.C_TEXT)
+	_title.text = Lang.fmt("Comércio — %s", [[t.get("profession", "Aldeão")]])
+	var line := UITheme.label("“%s”" % Lang.t(t.get("line", "")), 19, UITheme.C_TEXT)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_left.add_child(line)
-	_left.add_child(UITheme.label("Nível do aldeão: %d" % (int(t.get("level", 0)) + 1), 16, UITheme.C_TEXT_DIM))
+	_left.add_child(UITheme.label(Lang.fmt("Nível do aldeão: %d", [int(t.get("level", 0)) + 1]), 16, UITheme.C_TEXT_DIM))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(600, 440)
 	_left.add_child(scroll)
@@ -939,7 +939,7 @@ func refresh() -> void:
 	if cursor != null and _cursor_pos == Vector2.ZERO:
 		_cursor_pos = get_viewport_rect().size / 2.0
 	_cursor_icon.position = _cursor_pos - Vector2(27, 27)
-	_status.text = "Armadura: %d  " % inv.armor_points()
+	_status.text = Lang.fmt("Armadura: %d  ", [inv.armor_points()])
 
 
 func _refresh_ctx() -> void:

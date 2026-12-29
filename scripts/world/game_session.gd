@@ -73,7 +73,7 @@ func _ready() -> void:
 	world.remote = kind == "client"
 	world.is_server = kind != "client"
 	world.save_enabled = kind != "client"
-	world.render_distance = int(Settings.get_v("render_distance", 6))
+	world.render_distance = int(Settings.eff("render_distance", 6))
 	add_child(world)
 	world.block_changed.connect(_on_block_changed)
 	sign_texts = SignTexts.new()
@@ -120,13 +120,13 @@ func _ready() -> void:
 	_apply_settings()
 	if kind == "host":
 		Net.on_session_started()
-	message.emit("Bem-vindo a %s!" % meta.get("name", "Voxel World"))
+	message.emit(Lang.fmt("Bem-vindo a %s!", [meta.get("name", "Voxel World")]))
 	if kind == "host" and Net.room_code() != "":
-		message.emit("Servidor aberto. Código da sala: %s" % Net.room_code())
+		message.emit(Lang.fmt("Servidor aberto. Código da sala: %s", [Net.room_code()]))
 
 
 func _apply_settings() -> void:
-	world.render_distance = int(Settings.get_v("render_distance", 6))
+	world.render_distance = int(Settings.eff("render_distance", 6))
 	sky.day_length = float(Settings.get_v("day_length", 1200.0))
 	Entity.shadows_enabled = bool(Settings.get_v("shadows", true))
 	var fast := not bool(Settings.get_v("fancy_leaves", true))
@@ -344,7 +344,7 @@ func _on_day_phase(phase: String) -> void:
 	if phase == "night" and world.dimension == Voxel.DIM_OVERWORLD:
 		message.emit("A noite caiu... criaturas estão à espreita.")
 	elif phase == "dawn" and world.dimension == Voxel.DIM_OVERWORLD:
-		message.emit("Amanheceu! Dia %d." % (sky.day_count + 1))
+		message.emit(Lang.fmt("Amanheceu! Dia %d.", [sky.day_count + 1]))
 
 
 func _check_village() -> void:
@@ -358,14 +358,16 @@ func _check_village() -> void:
 
 func _on_goal_completed(_id: String, title: String) -> void:
 	if hud:
-		hud.toast("Conquista: " + title)
+		hud.toast(Lang.fmt("Conquista: %s", [[title]]))
 	Audio.play_ui("toast")
 
 
-func announce(text: String) -> void:
-	message.emit(text)
+## A message for every player, each in their own language: a template and
+## its values (see Lang.fmt; names to translate go in an Array).
+func announce(template: String, args: Array = []) -> void:
+	message.emit(Lang.fmt(template, args))
 	if kind == "host":
-		Net.broadcast_chat("", text)
+		Net.broadcast_chat("", Lang.pack(template, args))
 
 
 # ------------------------------------------------------------------ players
@@ -457,7 +459,7 @@ func on_mob_died(mob: Node, source: Node, _cause: String) -> void:
 		if (mob as Mob).hostile:
 			progress.on_event("kill", mob.type_name)
 	if mob is Boss:
-		announce("%s foi derrotado!" % mob.display)
+		announce("%s foi derrotado!", [[mob.display]])
 		Audio.play("levelup", null)
 		if active_boss == mob:
 			active_boss = null
@@ -677,7 +679,7 @@ func player_use(target: Dictionary, held_id: String) -> bool:
 		if interactive and Registry.block(b).get("interact", "") == "altar":
 			var need := altar_need(b)
 			if held_id != need[0] or player.inventory.count(need[0]) < int(need[1]):
-				hud.toast("O altar pede %d× %s." % [need[1], Registry.item_display(need[0])])
+				hud.toast(Lang.fmt("O altar pede %d× %s.", [need[1], Registry.item_display(need[0])]))
 				return true
 		Net.send_use(target, held_id, player.sneaking)
 		return Registry.item_block(held_id) > 0 or Registry.item(held_id).has("places") or interactive or Registry.item(held_id).has("use")
@@ -908,13 +910,13 @@ func _use_altar(actor: Node, p: Vector3i, b: int, held_id: String) -> Dictionary
 	if difficulty == "peaceful":
 		return {"msg": "Os chefes não despertam no modo Pacífico."}
 	if held_id != need[0] or _actor_count(actor, need[0]) < int(need[1]):
-		return {"msg": "O altar pede %d× %s." % [need[1], Registry.item_display(need[0])]}
+		return {"msg": Lang.fmt("O altar pede %d× %s.", [need[1], Registry.item_display(need[0])])}
 	var pos := Vector3(p) + Vector3(0.5, 1.2, 4.5)
 	var m: Mob = entities.spawn_mob(boss, pos, {"arena": [pos.x, pos.y, pos.z]})
 	active_boss = m
 	Audio.play("boss_spawn", pos)
 	entities.burst(pos + Vector3(0, 1.5, 0), Color(1.0, 0.5, 0.2) if boss == "magma_golem" else Color(0.5, 0.9, 1.0), 30, 6.0)
-	announce("%s despertou!" % MobFactory.display_name(boss))
+	announce("%s despertou!", [[MobFactory.source_name(boss)]])
 	return {"consume": int(need[1]), "need": need[0]}
 
 
@@ -977,7 +979,7 @@ func plan_place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 				nm = places + "_" + dirs[normal]
 				var wall := world.get_block_v(q - normal)
 				if Registry.solid[wall] == 0 or Registry.liquid[wall] != 0:
-					plan["why"] = ("A escada" if places == "ladder" else "O cipó") + " precisa de uma parede firme."
+					plan["why"] = "A escada precisa de uma parede firme." if places == "ladder" else "O cipó precisa de uma parede firme."
 		"sign":
 			if normal.y == 0:
 				# on the side of a block, its text facing out
@@ -1428,8 +1430,8 @@ func _check_portal(dt: float) -> void:
 
 # ------------------------------------------------------------------ death
 func _on_player_died(cause: String) -> void:
-	var msg := _death_message(cause)
-	ui.show_death(msg)
+	var reason := death_reason(cause)
+	ui.show_death(Lang.fmt("%s %s", [player.player_name, reason]))
 	Audio.play("death", null)
 	if player.mode != "creative" and not bool(rules.get("keep_inventory", false)):
 		for st in player.inventory.all_stacks():
@@ -1445,15 +1447,26 @@ func _on_player_died(cause: String) -> void:
 		player.xp_total = 0
 		player.add_xp(0)
 	if net_active():
-		Net.broadcast_chat("", "%s %s" % [player.player_name, msg])
+		if kind == "host":
+			announce_death(player.player_name, cause)
+		else:
+			Net.send_death(cause)
 
 
-func _death_message(cause: String) -> String:
+## Tells everyone how a player died (the host, for itself and its clients).
+func announce_death(who: String, cause: String) -> void:
+	var reason := death_reason(cause)
+	message.emit(Lang.fmt("%s %s", [who, reason]))
+	Net.broadcast_chat("", Lang.pack("%s %s", [who, reason]))
+
+
+## How a player died, as a translatable piece for Lang.fmt.
+static func death_reason(cause: String) -> Array:
 	if cause.begins_with("mob:"):
-		return "foi derrotado por %s" % MobFactory.display_name(cause.substr(4))
-	return {"fall": "caiu de um lugar alto", "lava": "tentou nadar na lava", "fire": "virou cinzas", "drown": "se afogou",
+		return ["foi derrotado por %s", [MobFactory.source_name(cause.substr(4))]]
+	return [str({"fall": "caiu de um lugar alto", "lava": "tentou nadar na lava", "fire": "virou cinzas", "drown": "se afogou",
 		"starve": "morreu de fome", "void": "caiu no vazio", "cactus": "foi espetado até a morte",
-		"projectile": "foi atingido por um projétil", "player": "foi derrotado por outro jogador"}.get(cause, "morreu")
+		"projectile": "foi atingido por um projétil", "player": "foi derrotado por outro jogador"}.get(cause, "morreu"))]
 
 
 func respawn_player() -> void:
@@ -1623,7 +1636,7 @@ func run_command(text: String, sender: String = "") -> String:
 		"/help", "/ajuda":
 			return "Comandos: /tempo dia|noite, /clima limpo|chuva|tempestade, /modo sobrevivencia|criativo|aventura, /tp x y z, /dar item [n], /semente, /dificuldade d, /regra nome on|off, /salvar, /spawn tipo"
 		"/semente", "/seed":
-			return "Semente do mundo: %d" % int(meta.get("seed", 0))
+			return Lang.pack("Semente do mundo: %d", [int(meta.get("seed", 0))])
 	if not is_admin:
 		return "Apenas o anfitrião pode usar este comando."
 	match cmd:
@@ -1635,9 +1648,9 @@ func run_command(text: String, sender: String = "") -> String:
 			var wk: int = {"limpo": Weather.CLEAR, "clear": Weather.CLEAR, "sol": Weather.CLEAR, "chuva": Weather.RAIN, "rain": Weather.RAIN,
 				"neve": Weather.RAIN, "tempestade": Weather.THUNDER, "thunder": Weather.THUNDER}.get(parts[1] if parts.size() > 1 else "", -1)
 			if wk < 0:
-				return "Clima atual: %s. Use /clima limpo|chuva|tempestade [segundos]" % weather.name_of()
+				return Lang.pack("Clima atual: %s. Use /clima limpo|chuva|tempestade [segundos]", [[weather.name_of()]])
 			weather.set_kind(wk, float(parts[2]) if parts.size() > 2 else (900.0 if wk == Weather.CLEAR else 300.0))
-			return "Clima: " + weather.name_of()
+			return Lang.pack("Clima: %s", [[weather.name_of()]])
 		"/modo", "/gamemode":
 			var m := parts[1] if parts.size() > 1 else "survival"
 			var mm: String = {"sobrevivencia": "survival", "survival": "survival", "criativo": "creative", "creative": "creative",
@@ -1647,7 +1660,7 @@ func run_command(text: String, sender: String = "") -> String:
 			player.mode = mm
 			player.flying = player.flying and mm == "creative"
 			hud.refresh()
-			return "Modo de jogo: " + mm
+			return Lang.pack("Modo de jogo: %s", [[UITheme.MODE_NAMES.get(mm, mm)]])
 		"/tp":
 			if parts.size() >= 4:
 				player.position = Vector3(float(parts[1]), float(parts[2]), float(parts[3]))
@@ -1657,7 +1670,7 @@ func run_command(text: String, sender: String = "") -> String:
 			if parts.size() >= 2 and Registry.has_item(parts[1]):
 				var n := int(parts[2]) if parts.size() > 2 else 1
 				player.inventory.add_item(parts[1], maxi(1, n))
-				return "Recebeu %d× %s" % [n, Registry.item_display(parts[1])]
+				return Lang.pack("Recebeu %d× %s", [n, [Registry.item_source_name(parts[1])]])
 			return "Item desconhecido."
 		"/dificuldade", "/difficulty":
 			if parts.size() > 1 and parts[1] in ["peaceful", "easy", "normal", "hard"]:
@@ -1666,20 +1679,20 @@ func run_command(text: String, sender: String = "") -> String:
 					for e in entities.entities:
 						if e is Mob and (e as Mob).hostile:
 							e.dead = true
-				return "Dificuldade: " + difficulty
+				return Lang.pack("Dificuldade: %s", [[UITheme.DIFFICULTY_NAMES.get(difficulty, difficulty)]])
 			return "Use: peaceful, easy, normal, hard"
 		"/regra", "/gamerule":
 			if parts.size() > 2 and rules.has(parts[1]):
 				rules[parts[1]] = parts[2] in ["on", "true", "1", "sim"]
 				return "%s = %s" % [parts[1], str(rules[parts[1]])]
-			return "Regras: " + ", ".join(PackedStringArray(rules.keys()))
+			return Lang.pack("Regras: %s", [", ".join(PackedStringArray(rules.keys()))])
 		"/salvar", "/save":
 			return "Mundo salvo." if save_game() else "Falha ao salvar."
 		"/spawn", "/invocar":
 			if parts.size() > 1 and MobFactory.TYPES.has(parts[1]):
 				entities.spawn_mob(parts[1], player.position + player.look_dir() * 3.0 + Vector3(0, 0.5, 0))
-				return "Invocado: " + MobFactory.display_name(parts[1])
-			return "Tipos: " + ", ".join(PackedStringArray(MobFactory.TYPES.keys()))
+				return Lang.pack("Invocado: %s", [[MobFactory.source_name(parts[1])]])
+			return Lang.pack("Tipos: %s", [", ".join(PackedStringArray(MobFactory.TYPES.keys()))])
 		"/dimensao", "/dimension":
 			if parts.size() > 1 and parts[1] in [Voxel.DIM_OVERWORLD, Voxel.DIM_VOLCANIC, Voxel.DIM_MYSTIC]:
 				travel_to(parts[1])

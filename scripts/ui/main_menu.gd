@@ -40,6 +40,7 @@ func _ready() -> void:
 		Game.menu_message = ""
 	Net.connection_failed.connect(_on_join_failed)
 	Net.status_changed.connect(_on_net_status)
+	Settings.language_changed.connect(_on_language_changed)
 	if not Game.reconnect.is_empty():
 		_reconnect_try.call_deferred()
 
@@ -52,6 +53,19 @@ func _exit_tree() -> void:
 		Net.connection_failed.disconnect(_on_join_failed)
 	if Net.status_changed.is_connected(_on_net_status):
 		Net.status_changed.disconnect(_on_net_status)
+	if Settings.language_changed.is_connected(_on_language_changed):
+		Settings.language_changed.disconnect(_on_language_changed)
+
+
+## Builds the menu again in the new language and stays on the same screen.
+func _on_language_changed() -> void:
+	var cur := _current
+	_stop_lan_browser()
+	_screens.clear()
+	_dialog = null
+	_ui.queue_free()
+	_build_ui(false)
+	_show(cur)
 
 
 # ------------------------------------------------------------------ 3D panorama
@@ -102,7 +116,7 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ UI scaffolding
-func _build_ui() -> void:
+func _build_ui(fade_in := true) -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
 	_root = Control.new()
@@ -140,6 +154,8 @@ func _build_ui() -> void:
 	_build_settings()
 	_build_credits()
 	_show("main")
+	if not fade_in:
+		return
 	var fade := ColorRect.new()
 	fade.color = Color.BLACK
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -224,7 +240,7 @@ func _build_main() -> void:
 	v.add_theme_constant_override("separation", 10)
 	s.add_child(v)
 	var worlds := SaveManager.list_worlds()
-	var play_txt := "Jogar" if worlds.is_empty() else "Continuar: %s" % str(worlds[0].get("name", ""))
+	var play_txt := Lang.t("Jogar") if worlds.is_empty() else Lang.fmt("Continuar: %s", [str(worlds[0].get("name", ""))])
 	var web := OS.has_feature("web")
 	var mp_action: Callable = func(): _show("multiplayer")
 	if web:
@@ -297,7 +313,7 @@ func _build_create() -> void:
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)
 	v.add_child(UITheme.label("Criar novo mundo", 30, UITheme.C_GOLD))
-	_f_name = _field(v, "Nome do mundo", "Novo Mundo")
+	_f_name = _field(v, "Nome do mundo", Lang.t("Novo Mundo"))
 	_f_seed = _field(v, "Semente (vazio = aleatória)", "")
 	_f_seed.placeholder_text = "ex.: 12345 ou 'montanhas'"
 	_f_mode = _option(v, "Modo de jogo", ["Sobrevivência", "Criativo", "Aventura", "Pacífico"])
@@ -416,7 +432,7 @@ func _build_worlds() -> void:
 		if _selected_world == "":
 			return
 		var meta := SaveManager.load_world_meta(_selected_world)
-		_confirm("Excluir mundo", "Excluir \"%s\" permanentemente? Esta ação não pode ser desfeita." % meta.get("name", _selected_world), func():
+		_confirm("Excluir mundo", Lang.fmt("Excluir \"%s\" permanentemente? Esta ação não pode ser desfeita.", [meta.get("name", _selected_world)]), func():
 			SaveManager.delete_world(_selected_world)
 			_selected_world = ""
 			_refresh_worlds()), 140, 50))
@@ -454,7 +470,8 @@ func _world_entry(w: Dictionary, on_select: Callable, selected: String, on_doubl
 	var mode_txt := Game.mode_display(str(w.get("mode", "survival")))
 	var diff := Game.difficulty_display(str(w.get("difficulty", "normal")))
 	var size_mb := SaveManager.world_size_bytes(id) / 1048576.0
-	b.text = "%s\n   %s • %s • Semente %s • %s • %.1f MB" % [w.get("name", id), mode_txt, diff, str(w.get("seed_text", "")) if str(w.get("seed_text", "")) != "" else str(int(w.get("seed", 0))), when, size_mb]
+	b.text = Lang.fmt("%s\n   %s • %s • Semente %s • %s • %.1f MB", [w.get("name", id), mode_txt, diff, str(w.get("seed_text", "")) if str(w.get("seed_text", "")) != "" else str(int(w.get("seed", 0))), when, size_mb])
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # holds the world's own name
 	if id == selected:
 		b.add_theme_stylebox_override("normal", UITheme.sb(UITheme.C_ACCENT_DARK, UITheme.C_ACCENT, 2, 8, 14))
 	var last := [-10.0]
@@ -593,8 +610,8 @@ func _update_host_info() -> void:
 	if ips.is_empty():
 		_m_info.text = "Nenhuma rede local (Wi-Fi) encontrada. Conecte-se a uma rede para jogar com amigos."
 		return
-	_m_info.text = "Seu IP na rede local: %s\nCódigo da sala: %s\nNa mesma rede, seus amigos veem o jogo na lista ou entram com o código." % [
-		", ".join(ips), LanDiscovery.room_code(ips[0], int(_m_host_port.value))]
+	_m_info.text = Lang.fmt("Seu IP na rede local: %s\nCódigo da sala: %s\nNa mesma rede, seus amigos veem o jogo na lista ou entram com o código.", [
+		", ".join(ips), LanDiscovery.room_code(ips[0], int(_m_host_port.value))])
 
 
 func _start_lan_browser() -> void:
@@ -661,9 +678,9 @@ func _join_address(addr: String, port: int, label: String) -> void:
 	Game.reconnect = {}
 	var err := Game.join(addr, port)
 	if err != OK:
-		_message("Multiplayer", "Não foi possível iniciar a conexão (erro %d)." % err)
+		_message("Multiplayer", Lang.fmt("Não foi possível iniciar a conexão (erro %d).", [err]))
 		return
-	_dialog_wait("Conectando a %s..." % label)
+	_dialog_wait(Lang.fmt("Conectando a %s...", [label]))
 
 
 # the connection to a server dropped during the game: keep trying to get back
@@ -678,7 +695,7 @@ func _reconnect_try() -> void:
 		Game.reconnect = {}
 		_message("Multiplayer", "A conexão com o servidor caiu e não foi possível voltar.\nVerifique a rede e entre de novo.")
 		return
-	_dialog_wait("A conexão com o servidor caiu.\nReconectando... (tentativa %d de %d)" % [r["tries"], most])
+	_dialog_wait(Lang.fmt("A conexão com o servidor caiu.\nReconectando... (tentativa %d de %d)", [r["tries"], most]))
 	if Net.join(str(r["address"]), int(r["port"]), str(Settings.get_v("player_name", "Jogador")), true) != OK:
 		_reconnect_later()
 
@@ -699,7 +716,7 @@ func _on_host() -> void:
 		return
 	var err := Game.host_world(_host_selected, int(_m_host_port.value))
 	if err != OK:
-		_message("Multiplayer", "Não foi possível abrir o servidor na porta %d. Ela pode estar em uso." % int(_m_host_port.value))
+		_message("Multiplayer", Lang.fmt("Não foi possível abrir o servidor na porta %d. Ela pode estar em uso.", [int(_m_host_port.value)]))
 
 
 func _on_join_failed(reason: String) -> void:

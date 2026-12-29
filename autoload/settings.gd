@@ -3,8 +3,18 @@ extends Node
 ## plus runtime input-map setup for keyboard, mouse and gamepad.
 
 signal changed
+signal language_changed
 
 const PATH := "user://settings.cfg"
+
+## Battery saver ("Economia de bateria"): limits laid over the chosen
+## settings. The chosen values stay as they are and come back when it is off.
+const SAVER := {"max_fps": 30, "render_distance": 4, "resolution_scale": 0.75, "particles": 0.4, "max_entities": 24}
+## Frame cap with the battery saver on while the game window is in the
+## background (desktop and browser; Android stops drawing by itself).
+## 20 FPS keeps the world running at full speed: the game steps in at most
+## 0.05 s at a time.
+const BACKGROUND_FPS := 20
 
 const PRESETS := {
 	"low": {"render_distance": 4, "resolution_scale": 0.7, "clouds": false, "particles": 0.4, "fancy_leaves": false, "fog": true, "max_entities": 20, "shadows": false},
@@ -50,7 +60,10 @@ var data := {
 	"show_objectives": true,
 	"auto_jump": true,
 	"language": "pt_BR",
+	"battery_saver": false,
 }
+
+var _focused := true
 
 
 func _ready() -> void:
@@ -69,7 +82,38 @@ func get_v(key: String, default: Variant = null) -> Variant:
 	return data.get(key, default)
 
 
+## The value the game should use: the chosen one, limited by the battery
+## saver when it is on. Settings screens show get_v (what the player chose).
+func eff(key: String, default: Variant = null) -> Variant:
+	var v: Variant = data.get(key, default)
+	if not bool(data.get("battery_saver", false)) or not SAVER.has(key):
+		return v
+	var cap: Variant = SAVER[key]
+	if key == "max_fps":
+		return cap if int(v) <= 0 else mini(int(v), int(cap))
+	if typeof(cap) == TYPE_INT:
+		return mini(int(v), int(cap))
+	return minf(float(v), float(cap))
+
+
+## The frame cap in use right now (0 = none).
+func frame_cap() -> int:
+	var fps := int(eff("max_fps", 0))
+	if not _focused and bool(data.get("battery_saver", false)):
+		fps = BACKGROUND_FPS if fps <= 0 else mini(fps, BACKGROUND_FPS)
+	return fps
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		var focused := what == NOTIFICATION_APPLICATION_FOCUS_IN
+		if focused != _focused:
+			_focused = focused
+			Engine.max_fps = frame_cap()
+
+
 func set_v(key: String, value: Variant, save := true) -> void:
+	var old_language: String = data["language"]
 	data[key] = value
 	if PRESETS["medium"].has(key) and key != "graphics_preset":
 		data["graphics_preset"] = _matching_preset()
@@ -77,6 +121,8 @@ func set_v(key: String, value: Variant, save := true) -> void:
 		save_settings()
 	apply()
 	changed.emit()
+	if data["language"] != old_language:
+		language_changed.emit()
 
 
 func apply_preset(name: String) -> void:
@@ -134,12 +180,14 @@ func use_touch_controls() -> bool:
 
 
 func apply() -> void:
-	Engine.max_fps = int(data["max_fps"])
+	if Lang.current != str(data["language"]) or TranslationServer.get_locale() != Lang.current:
+		Lang.apply(str(data["language"]))
+	Engine.max_fps = frame_cap()
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if data["vsync"] else DisplayServer.VSYNC_DISABLED)
 	var vp := get_tree().root if get_tree() else null
 	if vp:
-		vp.scaling_3d_scale = clampf(float(data["resolution_scale"]), 0.4, 1.0)
+		vp.scaling_3d_scale = clampf(float(eff("resolution_scale")), 0.4, 1.0)
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	RenderingServer.global_shader_parameter_set("brightness", float(data["brightness"]))
 	for bus in ["Music", "SFX", "Ambient", "UI"]:

@@ -141,13 +141,18 @@ static func dim_background() -> ColorRect:
 	return c
 
 
+const MODE_NAMES := {"survival": "Sobrevivência", "creative": "Criativo", "adventure": "Aventura", "spectator": "Espectador"}
+const DIFFICULTY_NAMES := {"peaceful": "Pacífico", "easy": "Fácil", "normal": "Normal", "hard": "Difícil"}
+const DIMENSION_NAMES := {"overworld": "Mundo Principal", "volcanic": "Dimensão Vulcânica", "mystic": "Dimensão Mística"}
+
+
 static func mode_name(m: String) -> String:
-	return {"survival": "Sobrevivência", "creative": "Criativo", "adventure": "Aventura", "spectator": "Espectador"}.get(m, m)
+	return Lang.t(MODE_NAMES.get(m, m))
 
 
 static func difficulty_name(d: String) -> String:
-	return {"peaceful": "Pacífico", "easy": "Fácil", "normal": "Normal", "hard": "Difícil"}.get(d, d)
+	return Lang.t(DIFFICULTY_NAMES.get(d, d))
 
 
 static func dimension_name(d: String) -> String:
-	return {"overworld": "Mundo Principal", "volcanic": "Dimensão Vulcânica", "mystic": "Dimensão Mística"}.get(d, d)
+	return Lang.t(DIMENSION_NAMES.get(d, d))

@@ -53,6 +53,7 @@ func _ready() -> void:
 	_parts = r["parts"]
 	add_child(_model)
 	_label = Label3D.new()
+	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # a player name
 	_label.text = player_name
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.position = Vector3(0, 2.25, 0)

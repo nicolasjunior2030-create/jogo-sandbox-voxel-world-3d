@@ -37,7 +37,7 @@ static func tick(em: EntityManager) -> void:
 	var s = em.session
 	if s == null or s.world == null or s.world.remote:
 		return
-	var cap := int(Settings.get_v("max_entities", 60))
+	var cap := int(Settings.eff("max_entities", 60))
 	var mobs := 0
 	for e in em.entities:
 		if e is Mob:

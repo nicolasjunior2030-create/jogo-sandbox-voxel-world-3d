@@ -276,7 +276,14 @@ func has_item(name: String) -> bool:
 	return items.has(name)
 
 
+## The item's name in the current language.
 func item_display(name: String) -> String:
+	return Lang.t(item_source_name(name))
+
+
+## The name as written in the game (Portuguese), for messages that other
+## players translate for themselves.
+func item_source_name(name: String) -> String:
 	return item(name).get("display", name)
 
 

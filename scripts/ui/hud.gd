@@ -232,7 +232,7 @@ func _process(delta: float) -> void:
 	var objectives: bool = bool(Settings.get_v("show_objectives", true)) and p.mode != "creative" and p.mode != "spectator"
 	if objectives or (p.mode == "adventure" and bool(session.meta.get("show_objectives", false))):
 		var g: Array = session.progress.current_objective()
-		_objective.text = ("Objetivo: %s — %s" % [g[1], g[2]]) if g.size() > 0 else "Todos os objetivos concluídos!"
+		_objective.text = Lang.fmt("Objetivo: %s — %s", [[g[1]], [g[2]]]) if g.size() > 0 else Lang.t("Todos os objetivos concluídos!")
 	else:
 		_objective.text = ""
 	if debug_visible:
@@ -252,12 +252,12 @@ func _debug_text() -> String:
 	if c:
 		biome = w.generator.biome_name(c.biome[((floori(pos.z) & 15) << 4) | (floori(pos.x) & 15)])
 	var dir: String = ["Norte (-Z)", "Oeste (-X)", "Sul (+Z)", "Leste (+X)"][posmod(roundi(p.yaw / (PI / 2.0)), 4)]
-	return "Voxel World 3D %s\nXYZ: %.1f / %.1f / %.1f\nChunk: %d, %d  Bioma: %s\nDireção: %s\nDimensão: %s  Hora: %s (dia %d)  Clima: %s\nChunks: %d  Malhas: %d  Ger.: %.1f ms  Malha: %.1f ms\nEntidades: %d  Luz: %d / céu %.0f\nAlvo: %s" % [
-		ProjectSettings.get_setting("application/config/version"), pos.x, pos.y, pos.z, ch.x, ch.y, biome, dir,
-		UITheme.dimension_name(w.dimension), session.sky.clock_string(), session.sky.day_count + 1, session.weather.name_of(),
+	return Lang.fmt("Voxel World 3D %s\nXYZ: %.1f / %.1f / %.1f\nChunk: %d, %d  Bioma: %s\nDireção: %s\nDimensão: %s  Hora: %s (dia %d)  Clima: %s\nChunks: %d  Malhas: %d  Ger.: %.1f ms  Malha: %.1f ms\nEntidades: %d  Luz: %d / céu %.0f\nAlvo: %s", [
+		ProjectSettings.get_setting("application/config/version"), pos.x, pos.y, pos.z, ch.x, ch.y, [biome], [dir],
+		UITheme.dimension_name(w.dimension), session.sky.clock_string(), session.sky.day_count + 1, [session.weather.name_of()],
 		w.chunks.size(), w.stats.get("meshes", 0), w.stats["gen_ms"], w.stats["mesh_ms"], session.entities.entities.size(),
 		w.get_light(floori(pos.x), floori(pos.y + 1), floori(pos.z)), w.get_sky_light(floori(pos.x), floori(pos.y + 1), floori(pos.z)),
-		Registry.block_name(int(p.target["block"])) if not p.target.is_empty() else "-"]
+		Registry.block_name(int(p.target["block"])) if not p.target.is_empty() else "-"])
 
 
 func flash_damage() -> void:

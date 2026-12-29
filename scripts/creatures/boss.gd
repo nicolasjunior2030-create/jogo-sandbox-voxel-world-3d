@@ -56,7 +56,7 @@ func _think() -> void:
 		phase = 2
 		speed *= 1.3
 		Audio.play("boss_roar", position)
-		_session().announce("%s está furioso!" % display)
+		_session().announce("%s está furioso!", [[display]])
 	_slam_cd -= 0.2
 	_volley_cd -= 0.2
 	_summon_cd -= 0.2

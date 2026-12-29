@@ -124,11 +124,11 @@ func _build_pause() -> void:
 	_open_lan_btn = UITheme.button("Abrir para multiplayer (LAN/Internet)", func():
 		var err := Net.open_to_lan()
 		if err != OK:
-			hud.toast("Não foi possível abrir o servidor (a porta %d pode estar em uso)." % Net.DEFAULT_PORT)
+			hud.toast(Lang.fmt("Não foi possível abrir o servidor (a porta %d pode estar em uso).", [Net.DEFAULT_PORT]))
 		elif Net.room_code() != "":
-			hud.toast("Servidor aberto! Código da sala: %s" % Net.room_code())
+			hud.toast(Lang.fmt("Servidor aberto! Código da sala: %s", [Net.room_code()]))
 		else:
-			hud.toast("Servidor aberto na porta %d." % Net.port)
+			hud.toast(Lang.fmt("Servidor aberto na porta %d.", [Net.port]))
 		close_all())
 	v.add_child(_open_lan_btn)
 	_invite_btn = UITheme.button("Copiar convite", func():
@@ -242,7 +242,7 @@ func _build_sign() -> void:
 		var e := LineEdit.new()
 		e.max_length = SignTexts.LINE_MAX
 		e.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		e.placeholder_text = "Linha %d" % (i + 1)
+		e.placeholder_text = Lang.fmt("Linha %d", [i + 1])
 		e.custom_minimum_size = Vector2(0, 50)
 		e.select_all_on_focus = false
 		var idx := i
@@ -419,15 +419,15 @@ func open_pause() -> void:
 	var info: Label = _pause.find_child("Info", true, false)
 	if info:
 		var w: Dictionary = session.meta
-		info.text = "%s • %s • %s\n%s • Dia %d • %s" % [w.get("name", ""), UITheme.mode_name(session.player.mode), UITheme.difficulty_name(session.difficulty),
-			UITheme.dimension_name(session.world.dimension), session.sky.day_count + 1, session.sky.clock_string()]
+		info.text = Lang.fmt("%s • %s • %s\n%s • Dia %d • %s", [w.get("name", ""), UITheme.mode_name(session.player.mode), UITheme.difficulty_name(session.difficulty),
+			UITheme.dimension_name(session.world.dimension), session.sky.day_count + 1, session.sky.clock_string()])
 		if Net.active:
 			var names: Array = [session.player.player_name]
 			for rp in session.remote_players.values():
 				names.append(rp.player_name)
-			info.text += "\nJogadores online (%d): %s" % [names.size(), ", ".join(PackedStringArray(names))]
+			info.text += Lang.fmt("\nJogadores online (%d): %s", [names.size(), ", ".join(PackedStringArray(names))])
 			if Net.is_host and Net.room_code() != "":
-				info.text += "\nCódigo da sala: %s" % Net.room_code()
+				info.text += Lang.fmt("\nCódigo da sala: %s", [Net.room_code()])
 	_open_lan_btn.visible = session.kind == "single" and not Net.active and not OS.has_feature("web")
 	_invite_btn.visible = Net.active and Net.is_host
 	if session.is_server() and not session.net_active():
@@ -463,7 +463,7 @@ func _send_chat(text: String) -> void:
 			Net.send_chat(text)
 		else:
 			hud.chat_line("> " + text)
-			hud.chat_line(session.run_command(text))
+			hud.chat_line(Lang.unpack(session.run_command(text)))
 		return
 	if session.net_active():
 		Net.send_chat(text)
@@ -480,7 +480,7 @@ func _show_progress() -> void:
 	panel.add_child(v)
 	var top := HBoxContainer.new()
 	v.add_child(top)
-	var t := UITheme.label("Conquistas (%d/%d)" % [session.progress.count_done(), Progress.GOALS.size()], 26, UITheme.C_GOLD)
+	var t := UITheme.label(Lang.fmt("Conquistas (%d/%d)", [session.progress.count_done(), Progress.GOALS.size()]), 26, UITheme.C_GOLD)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	top.add_child(UITheme.button("Fechar", func(): p.queue_free(), 120, 44))
@@ -491,13 +491,13 @@ func _show_progress() -> void:
 	sc.add_child(list)
 	for g in Progress.GOALS:
 		var done: bool = session.progress.is_done(g[0])
-		var l := UITheme.label(("✔ " if done else "• ") + g[1] + " — " + g[2], 17, UITheme.C_ACCENT if done else UITheme.C_TEXT_DIM)
+		var l := UITheme.label(("✔ " if done else "• ") + Lang.t(g[1]) + " — " + Lang.t(g[2]), 17, UITheme.C_ACCENT if done else UITheme.C_TEXT_DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(700, 0)
 		list.add_child(l)
 	var st: Dictionary = session.progress.stats
-	list.add_child(UITheme.label("Blocos minerados: %d • Colocados: %d • Itens fabricados: %d • Criaturas derrotadas: %d" % [
-		int(st.get("mined", 0)), int(st.get("placed", 0)), int(st.get("crafted", 0)), int(st.get("kills", 0))], 16, UITheme.C_TEXT))
+	list.add_child(UITheme.label(Lang.fmt("Blocos minerados: %d • Colocados: %d • Itens fabricados: %d • Criaturas derrotadas: %d", [
+		int(st.get("mined", 0)), int(st.get("placed", 0)), int(st.get("crafted", 0)), int(st.get("kills", 0))]), 16, UITheme.C_TEXT))
 	_root.add_child(p)
 
 
@@ -593,10 +593,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_dt: float) -> void:
 	_player_list.visible = Input.is_action_pressed("player_list") and Net.active and not is_blocking()
 	if _player_list.visible:
-		var names: Array = [session.player.player_name + " (você)"]
+		var names: Array = [Lang.fmt("%s (você)", [session.player.player_name])]
 		for rp in session.remote_players.values():
 			names.append(rp.player_name)
-		_player_list.text = "Jogadores online:\n" + "\n".join(PackedStringArray(names))
+		_player_list.text = Lang.t("Jogadores online:") + "\n" + "\n".join(PackedStringArray(names))
 
 
 func _screenshot() -> void:
@@ -604,4 +604,4 @@ func _screenshot() -> void:
 	DirAccess.make_dir_recursive_absolute("user://screenshots")
 	var path := "user://screenshots/%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
 	img.save_png(path)
-	hud.toast("Captura salva: " + path.get_file())
+	hud.toast(Lang.fmt("Captura salva: %s", [path.get_file()]))

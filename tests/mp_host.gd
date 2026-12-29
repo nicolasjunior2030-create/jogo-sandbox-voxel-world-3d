@@ -119,6 +119,7 @@ func run(t: SceneTree) -> int:
 	var rp2: RemotePlayer = s.remote_players.values()[0] if s.remote_players.size() > 0 else null
 	check(rp2 != null and rp2.player_name == "Cliente", "as the same player")
 	check(str(s.meta.get("players", {}).get("Cliente", {})).contains("emerald"), "with the state it had when the connection dropped")
+	check(chat_log.has("Cliente tentou nadar na lava"), "the client's death reads in Portuguese here")
 	FileAccess.open(sync_dir() + "/host_done", FileAccess.WRITE).store_string("ok")
 	check(await wait_until(func(): return s.remote_players.is_empty(), 60.0), "client disconnect detected")
 	check(s.meta.get("players", {}).has("Cliente"), "client data stored for next session")

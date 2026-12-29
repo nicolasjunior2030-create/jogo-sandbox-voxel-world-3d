@@ -103,7 +103,7 @@ func host(p: int = DEFAULT_PORT) -> Error:
 	var err := peer.create_server(p, MAX_CLIENTS)
 	if err != OK:
 		peer = null
-		_set_status("Não foi possível abrir a porta %d (erro %d)." % [p, err])
+		_set_status(Lang.fmt("Não foi possível abrir a porta %d (erro %d).", [p, err]))
 		return err
 	peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER)
 	multiplayer.multiplayer_peer = peer
@@ -114,7 +114,7 @@ func host(p: int = DEFAULT_PORT) -> Error:
 	_ready_peers.clear()
 	_tokens.clear()
 	_start_lan()
-	_set_status("Servidor aberto na porta %d." % p)
+	_set_status(Lang.fmt("Servidor aberto na porta %d.", [p]))
 	return OK
 
 
@@ -152,9 +152,9 @@ func invite_text() -> String:
 	var code := room_code()
 	var ips := local_addresses()
 	if code == "":
-		return "Vamos jogar Voxel World 3D! Entre no mundo \"%s\" pelo menu Multiplayer, na porta %d." % [world, port]
-	return ("Vamos jogar Voxel World 3D! Entre no meu mundo \"%s\": abra Multiplayer, toque em \"Conectar\" " +
-		"e use o código da sala %s (precisamos estar na mesma rede Wi-Fi). Endereço: %s, porta %d.") % [world, code, ips[0], port]
+		return Lang.fmt("Vamos jogar Voxel World 3D! Entre no mundo \"%s\" pelo menu Multiplayer, na porta %d.", [world, port])
+	return Lang.fmt("Vamos jogar Voxel World 3D! Entre no meu mundo \"%s\": abra Multiplayer, toque em \"Conectar\" e use o código da sala %s (precisamos estar na mesma rede Wi-Fi). Endereço: %s, porta %d.",
+		[world, code, ips[0], port])
 
 ## Turns a running single-player session into a hosted one.
 func open_to_lan() -> Error:
@@ -194,7 +194,7 @@ func join(address: String, p: int, player_name: String, resume := false) -> Erro
 	active = true
 	is_host = false
 	_connecting = true
-	_set_status("Conectando a %s:%d..." % [address, p])
+	_set_status(Lang.fmt("Conectando a %s:%d...", [address, p]))
 	return OK
 
 
@@ -228,7 +228,7 @@ func leave() -> void:
 
 func on_session_started() -> void:
 	# host: process players that connected while the world was loading
-	_set_status("Servidor ativo na porta %d." % port)
+	_set_status(Lang.fmt("Servidor ativo na porta %d.", [port]))
 
 
 func player_count() -> int:
@@ -267,7 +267,7 @@ func _on_peer_disconnected(id: int) -> void:
 		for other in _ready_peers:
 			_rpc_player_left.rpc_id(other, id, n)
 		if session:
-			session.message.emit("%s saiu do jogo." % n)
+			session.message.emit(Lang.fmt("%s saiu do jogo.", [n]))
 	Log.info("net: peer %d (%s) disconnected" % [id, n])
 
 
@@ -443,8 +443,12 @@ func broadcast_chat(sender: String, text: String) -> void:
 	if is_host:
 		for id in _ready_peers:
 			_rpc_chat.rpc_id(id, sender, text)
-	elif sender == "" and session and text.begins_with(session.player.player_name):
-		_rpc_system_msg.rpc_id(1, text)
+
+
+## A client tells the host how its player died; the host tells everyone.
+func send_death(cause: String) -> void:
+	if active and not is_host:
+		_rpc_death.rpc_id(1, cause)
 
 
 func broadcast_entity_spawn(e: Entity) -> void:
@@ -663,11 +667,11 @@ func _rpc_hello(pname: String, version: int, extra: Dictionary) -> void:
 func hello_verdict(id: int, pname: String, version: int, extra: Dictionary) -> Dictionary:
 	pname = pname.strip_edges().left(16)
 	if version != PROTOCOL:
-		return {"ok": false, "reason": "Versão incompatível (servidor %d, cliente %d)." % [PROTOCOL, version]}
+		return {"ok": false, "reason": Lang.pack("Versão incompatível (servidor %d, cliente %d).", [PROTOCOL, version])}
 	if pname.length() < 2:
 		return {"ok": false, "reason": "Nome de jogador inválido."}
 	if pname == session.player.player_name:
-		return {"ok": false, "reason": "Já existe um jogador chamado %s neste servidor." % pname}
+		return {"ok": false, "reason": Lang.pack("Já existe um jogador chamado %s neste servidor.", [pname])}
 	var tok := str(extra.get("token", ""))
 	var resumes := tok != "" and tok == str(_tokens.get(pname, ""))
 	var old := 0
@@ -675,7 +679,7 @@ func hello_verdict(id: int, pname: String, version: int, extra: Dictionary) -> D
 		if pid != id and _names[pid] == pname:
 			old = pid
 	if old != 0 and not resumes:
-		return {"ok": false, "reason": "Já existe um jogador chamado %s neste servidor." % pname}
+		return {"ok": false, "reason": Lang.pack("Já existe um jogador chamado %s neste servidor.", [pname])}
 	if old == 0 and _names.size() >= MAX_CLIENTS:
 		return {"ok": false, "reason": "Servidor cheio."}
 	return {"ok": true, "name": pname, "replaces": old, "resumes": resumes}
@@ -742,13 +746,14 @@ func _rpc_welcome(info: Dictionary) -> void:
 	_held_peer = null
 	_ready_peers[-1] = true
 	server_name = str(info.get("host", ""))
-	_set_status("Entrando em %s..." % info["meta"].get("name", ""))
+	_set_status(Lang.fmt("Entrando em %s...", [info["meta"].get("name", "")]))
 	joined_ok.emit()
 	Game.start_client(info)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_reject(reason: String) -> void:
+	reason = Lang.unpack(reason)
 	_connecting = false
 	var was_in_game := session != null
 	leave()
@@ -761,6 +766,7 @@ func _rpc_reject(reason: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_kick(reason: String) -> void:
+	reason = Lang.unpack(reason)
 	_token = ""   # sent away on purpose: no reconnecting
 	active = false
 	if peer:
@@ -802,7 +808,7 @@ func _rpc_client_ready() -> void:
 			var d := _entity_desc(e)
 			if not d.is_empty():
 				_rpc_entity_spawn.rpc_id(id, d)
-	session.announce("%s entrou no jogo." % pname)
+	session.announce("%s entrou no jogo.", [pname])
 
 
 # ================================================================== RPC: world data
@@ -898,7 +904,7 @@ func _rpc_player_joined(id: int, pname: String) -> void:
 func _rpc_player_left(id: int, pname: String) -> void:
 	if session:
 		session.remove_remote_player(id)
-		session.message.emit("%s saiu do jogo." % pname)
+		session.message.emit(Lang.fmt("%s saiu do jogo.", [pname]))
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -1094,7 +1100,7 @@ func _rpc_portal(dest: String) -> void:
 			near = true
 	if not near:
 		return
-	session.announce("%s abriu caminho para %s." % [rp.player_name, UITheme.dimension_name(dest)])
+	session.announce("%s abriu caminho para %s.", [rp.player_name, [UITheme.DIMENSION_NAMES.get(dest, dest)]])
 	session.travel_to(dest)
 
 
@@ -1166,19 +1172,20 @@ func _rpc_chat_in(text: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_system_msg(text: String) -> void:
-	var rp := _sender_rp("sys", 1.0)
-	if rp == null or not text.begins_with(rp.player_name):
+func _rpc_death(cause: String) -> void:
+	var rp := _sender_rp("death", 1.0)
+	if rp == null:
 		return
-	text = text.left(200)
-	session.message.emit(text)
-	broadcast_chat("", text)
+	if cause.begins_with("mob:") and not MobFactory.TYPES.has(cause.substr(4)):
+		cause = ""
+	session.announce_death(rp.player_name, cause.left(40))
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_chat(sender: String, text: String) -> void:
 	if session:
-		session.message.emit(_format_chat(sender, text))
+		# the host's own messages come packed, to be read in this player's language
+		session.message.emit(_format_chat(sender, Lang.unpack(text) if sender == "" else text))
 		Audio.play_ui("click")
 
 

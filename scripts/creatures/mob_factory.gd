@@ -87,7 +87,14 @@ static func create(type: String) -> Mob:
 	return m
 
 
+## The creature's name in the current language.
 static func display_name(type: String) -> String:
+	return Lang.t(source_name(type))
+
+
+## The name as written in the game (Portuguese): what goes into messages
+## that other players translate for themselves.
+static func source_name(type: String) -> String:
 	return TYPES.get(type, {}).get("display", type)
 
 

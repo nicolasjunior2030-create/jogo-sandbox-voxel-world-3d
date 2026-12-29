@@ -82,6 +82,13 @@ func wait_meshed() -> void:
 			return
 
 
+func measure_fps(sec: float) -> float:
+	var f0 := Engine.get_process_frames()
+	var t0 := Time.get_ticks_usec()
+	await wait(sec)
+	return (Engine.get_process_frames() - f0) / ((Time.get_ticks_usec() - t0) / 1000000.0)
+
+
 func run(t: SceneTree) -> int:
 	tree = t
 	# presets save to disk: keep the player's settings file intact
@@ -174,6 +181,40 @@ func run(t: SceneTree) -> int:
 	Settings.set_v("render_distance", 7, false)
 	check(Settings.get_v("graphics_preset", "") == "custom", "changing a preset value turns it into 'custom'")
 	Settings.set_v("render_distance", 3, false)
+
+	print("-- battery saver")
+	Settings.set_v("max_fps", 60, false)
+	Settings.set_v("resolution_scale", 1.0, false)
+	await wait(0.5)
+	var fps_off := await measure_fps(1.5)
+	check(fps_off > 50.0, "saver off: the game runs at the chosen 60 FPS (%.1f)" % fps_off)
+	Settings.set_v("render_distance", 5, false)
+	var preset_before: String = Settings.get_v("graphics_preset", "")
+	Settings.set_v("battery_saver", true, false)
+	check(Engine.max_fps == 30, "saver on: frame cap 30")
+	var fps_on := await measure_fps(1.5)
+	check(fps_on > 25.0 and fps_on < 32.0, "and the game really runs at about 30 FPS (%.1f)" % fps_on)
+	check(is_equal_approx(tree.root.scaling_3d_scale, 0.75), "3D resolution limited to 75%")
+	check(s.world.render_distance == 4, "render distance limited to 4 chunks")
+	check(float(Settings.eff("particles")) <= 0.4 and int(Settings.eff("max_entities")) <= 24, "fewer particles and creatures")
+	check(int(Settings.get_v("render_distance")) == 5 and is_equal_approx(float(Settings.get_v("resolution_scale")), 1.0)
+		and Settings.get_v("graphics_preset", "") == preset_before, "the player's own choices are kept")
+	Settings._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var fps_bg := await measure_fps(1.5)
+	check(Engine.max_fps == Settings.BACKGROUND_FPS and fps_bg < 22.0, "in the background: %d FPS (%.1f)" % [Settings.BACKGROUND_FPS, fps_bg])
+	Settings._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(Engine.max_fps == 30, "back in front: 30 FPS again")
+	Settings.set_v("max_fps", 24, false)
+	check(Engine.max_fps == 24, "a lower chosen cap is kept")
+	Settings.set_v("max_fps", 60, false)
+	Settings.set_v("battery_saver", false, false)
+	check(Engine.max_fps == 60 and is_equal_approx(tree.root.scaling_3d_scale, 1.0) and s.world.render_distance == 5,
+		"saver off: everything back to the player's choices")
+	Settings._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(Engine.max_fps == 60, "with the saver off, the background does not slow the game")
+	Settings._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	Settings.set_v("render_distance", 3, false)
+	Settings.set_v("max_fps", 0, false)
 
 	print("-- audio")
 	Settings.set_v("vol_music", 0.25, false)
