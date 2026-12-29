@@ -136,7 +136,7 @@ static func anchor(c: Control, preset: int, offset: Vector2, size: Vector2) -> v
 static func dim_background() -> ColorRect:
 	var c := ColorRect.new()
 	c.color = Color(0, 0, 0, 0.55)
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	return c
 

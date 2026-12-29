@@ -34,7 +34,7 @@ var _hp_shake := 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for n in ["heart_full", "heart_empty", "food_full", "food_empty", "armor_full", "armor_empty", "bubble", "crosshair"]:
 		_tex[n] = load("res://assets/textures/ui/%s.png" % n)
@@ -125,7 +125,7 @@ func _ready() -> void:
 func _overlay(c: Color) -> ColorRect:
 	var r := ColorRect.new()
 	r.color = c
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(r)
 	return r

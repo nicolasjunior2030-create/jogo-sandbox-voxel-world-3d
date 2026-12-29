@@ -24,6 +24,7 @@ var detect_range := 16.0
 
 # AI
 var target: Node3D = null
+var frozen_ai := false            # debug/screenshot: keep the mob still (no AI, no physics)
 var provoked_by: Node3D = null
 var anger_time := 0.0
 var panic_time := 0.0
@@ -243,6 +244,10 @@ func tick(dt: float) -> void:
 	if puppet:
 		position = position.lerp(net_target_pos, clampf(dt * 12.0, 0.0, 1.0))
 		rotation.y = lerp_angle(rotation.y, net_target_yaw, clampf(dt * 10.0, 0.0, 1.0))
+		_animate(dt)
+		_update_visuals(dt)
+		return
+	if frozen_ai:
 		_animate(dt)
 		_update_visuals(dt)
 		return

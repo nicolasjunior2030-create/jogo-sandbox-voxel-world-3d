@@ -178,6 +178,8 @@ func _update(_delta: float) -> void:
 	env.fog_depth_begin = fog_begin
 	env.fog_depth_end = fog_end
 	RenderingServer.global_shader_parameter_set("daylight", daylight)
+	var af: Color = profile.get("ambient_floor", Color(0, 0, 0))
+	RenderingServer.global_shader_parameter_set("ambient_floor", Vector3(af.r, af.g, af.b))
 	RenderingServer.global_shader_parameter_set("sky_light_color", Vector3(sky_light.r, sky_light.g, sky_light.b))
 	if camera and is_instance_valid(camera):
 		var cp := camera.global_position

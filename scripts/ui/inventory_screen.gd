@@ -38,7 +38,7 @@ const CATEGORIES := ["Todos", "Blocos", "Ferramentas", "Combate", "Comida", "Div
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(UITheme.dim_background())
 	_panel = UITheme.center_panel(self, Vector2(1180, 660))

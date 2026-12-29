@@ -43,7 +43,7 @@ const TIPS := [
 func _ready() -> void:
 	layer = 10
 	_root = Control.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UITheme.get_theme()
 	add_child(_root)
@@ -63,7 +63,7 @@ func _ready() -> void:
 	_build_layout_bar()
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_fade)
 	_player_list = UITheme.label("", 18)
@@ -92,7 +92,7 @@ func _any_screen() -> bool:
 # ------------------------------------------------------------------ building
 func _full() -> Control:
 	var c := Control.new()
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.visible = false
 	_root.add_child(c)
 	return c
@@ -169,7 +169,7 @@ func _build_death() -> void:
 	_death = _full()
 	var bg := ColorRect.new()
 	bg.color = Color(0.45, 0.0, 0.0, 0.5)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_death.add_child(bg)
 	var v := VBoxContainer.new()
 	UITheme.anchor(v, Control.PRESET_CENTER, Vector2(-260, -150), Vector2(520, 300))
@@ -205,7 +205,7 @@ func _build_chat() -> void:
 func _build_loading() -> void:
 	_loading = _full()
 	var bg := TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var grad := GradientTexture2D.new()
 	var g := Gradient.new()
 	g.set_color(0, Color(0.06, 0.08, 0.14))
@@ -366,7 +366,7 @@ func _send_chat(text: String) -> void:
 
 func _show_progress() -> void:
 	var p := Control.new()
-	p.set_anchors_preset(Control.PRESET_FULL_RECT)
+	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	p.add_child(UITheme.dim_background())
 	var panel := UITheme.center_panel(p, Vector2(760, 600))
 	var v := VBoxContainer.new()

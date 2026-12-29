@@ -68,6 +68,10 @@ sky_light_color={
 "type": "vec3",
 "value": Vector3(1, 1, 1)
 }
+ambient_floor={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 brightness={
 "type": "float",
 "value": 0.5

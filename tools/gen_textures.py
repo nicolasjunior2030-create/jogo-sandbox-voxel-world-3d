@@ -685,12 +685,12 @@ for nm, col in [("iron_block", (220, 220, 225)), ("gold_block", (250, 210, 60)),
 
 # volcanic dimension
 add("ashstone", speckle(tile((110, 45, 45), 0.2, "ash", 2, 0.12), (70, 25, 25), 15, "ashsp"))
-bas = tile((60, 58, 64), 0.08, "basalt", 2, 0.05)
+bas = tile((96, 92, 102), 0.08, "basalt", 2, 0.05)
 for x in (1, 5, 9, 13):
-    bas[:, x, :3] = (40, 38, 44)
+    bas[:, x, :3] = (66, 62, 72)
 add("basalt_side", bas)
-bt = tile((70, 68, 74), 0.06, "basalttop", 4, 0.04)
-add("basalt_top", border(bt, (45, 43, 50)))
+bt = tile((108, 104, 114), 0.06, "basalttop", 4, 0.04)
+add("basalt_top", border(bt, (72, 68, 80)))
 mg = tile((150, 50, 20), 0.25, "magma", 2, 0.1)
 for i in range(12):
     rx = (i * 37) % T
@@ -703,7 +703,7 @@ blocks["ember_ore"] = speckle(blocks["ashstone"].copy(), (255, 150, 40), 7, "emb
 add("scorched_sand", tile((90, 70, 60), 0.12, "scorched", 2, 0.08))
 
 # mystic dimension
-add("void_stone", speckle(tile((60, 50, 90), 0.12, "void", 4, 0.06), (110, 90, 160), 8, "voidsp"))
+add("void_stone", speckle(tile((84, 72, 120), 0.12, "void", 4, 0.06), (110, 90, 160), 8, "voidsp"))
 mgt = tile((150, 120, 210), 0.1, "mgt", 2, 0.08)
 add("mystic_grass_top", mgt)
 mgs = blocks["void_stone"].copy()

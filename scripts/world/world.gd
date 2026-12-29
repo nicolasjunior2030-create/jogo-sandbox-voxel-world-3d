@@ -51,6 +51,9 @@ func _ready() -> void:
 	_rng.randomize()
 
 
+var _light_floor := 0.06
+
+
 func setup(dim: String, seed_value: int, opts: Dictionary = {}) -> void:
 	dimension = dim
 	world_seed = seed_value
@@ -65,6 +68,8 @@ func setup(dim: String, seed_value: int, opts: Dictionary = {}) -> void:
 			else:
 				generator = OverworldGenerator.new(seed_value)
 	generator.configure(opts)
+	var af: Color = generator.environment_profile().get("ambient_floor", Color(0, 0, 0))
+	_light_floor = maxf(0.06, af.v)
 
 
 func _exit_tree() -> void:
@@ -498,7 +503,7 @@ func light_factor_at(p: Vector3, daylight: float) -> float:
 	var sky := get_sky_light(x, y, z) * daylight
 	var blk := float(get_light(x, y, z))
 	var l := maxf(sky, blk) / 15.0
-	return clampf(pow(0.8, (1.0 - l) * 15.0), 0.06, 1.0)
+	return clampf(pow(0.8, (1.0 - l) * 15.0), _light_floor, 1.0)
 
 
 func get_block_meta(p: Vector3i) -> int:

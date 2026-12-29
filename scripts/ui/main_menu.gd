@@ -97,11 +97,11 @@ func _build_ui() -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
 	_root = Control.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.theme = UITheme.get_theme()
 	_ui.add_child(_root)
 	var vignette := ColorRect.new()
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette.color = Color(0.02, 0.03, 0.06, 0.35)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(vignette)
@@ -133,7 +133,7 @@ func _build_ui() -> void:
 	_show("main")
 	var fade := ColorRect.new()
 	fade.color = Color.BLACK
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(fade)
 	create_tween().tween_property(fade, "color:a", 0.0, 1.2)
@@ -142,7 +142,7 @@ func _build_ui() -> void:
 
 func _screen(name: String) -> Control:
 	var c := Control.new()
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.visible = false
 	_root.add_child(c)
@@ -626,7 +626,7 @@ func _make_dialog(title: String, text: String) -> VBoxContainer:
 	if _dialog:
 		_dialog.queue_free()
 	_dialog = Control.new()
-	_dialog.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_dialog.add_child(UITheme.dim_background())
 	var p := UITheme.center_panel(_dialog, Vector2(600, 280))
 	var v := VBoxContainer.new()

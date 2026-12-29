@@ -170,5 +170,5 @@ func generate(chunk: Chunk) -> void:
 
 
 func environment_profile() -> Dictionary:
-	return {"sky": false, "dimension_mode": 1.0, "fog_color": Color(0.45, 0.12, 0.05), "sky_top": Color(0.25, 0.05, 0.03),
+	return {"sky": false, "ambient_floor": Color(0.62, 0.48, 0.42), "dimension_mode": 1.0, "fog_color": Color(0.45, 0.12, 0.05), "sky_top": Color(0.25, 0.05, 0.03),
 		"sky_horizon": Color(0.6, 0.18, 0.06), "ambient": 0.55, "fog_density": 1.8}

@@ -7,6 +7,7 @@ uniform sampler2DArray atlas : source_color, filter_nearest_mipmap, repeat_enabl
 global uniform float daylight;
 global uniform vec3 sky_light_color;
 global uniform float brightness;
+global uniform vec3 ambient_floor;
 uniform vec3 tint_dry : source_color = vec3(0.80, 0.74, 0.36);
 uniform vec3 tint_lush : source_color = vec3(0.36, 0.72, 0.24);
 
@@ -45,7 +46,7 @@ void fragment() {
 	}
 	float sky = light_curve(v_light.r * daylight) ;
 	float blk = light_curve(v_light.g);
-	vec3 light = max(sky_light_color * sky, vec3(1.0, 0.82, 0.62) * blk);
+	vec3 light = max(max(sky_light_color * sky, vec3(1.0, 0.82, 0.62) * blk), ambient_floor);
 	light = light + (vec3(1.0) - light) * brightness * 0.18;
 	if ((v_flags & 8) != 0) {
 		light = vec3(1.0);
