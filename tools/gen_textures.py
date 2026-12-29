@@ -834,6 +834,11 @@ for start in ((3, 2), (11, 9), (6, 12)):
         y = max(0, min(T - 1, y + rc.choice([0, 1])))
 add("cracked_stone_bricks", cb)
 
+# sign board: light planks with a dark rim
+sg = planks((222, 190, 128), "signboard")
+sg = border(sg, (104, 72, 38), 1)
+add("sign", sg)
+
 # --------------------------------------------------------- pack blocks atlas
 names = list(blocks.keys())
 COLS = 16
@@ -1621,6 +1626,25 @@ items["melon_slice"] = icon([
     "................",
     "................",
 ], {"r": (222, 62, 58), "k": (30, 22, 22), "w": (232, 238, 200), "g": (64, 140, 52)})
+
+items["sign"] = icon([
+    "................",
+    "................",
+    ".oooooooooooooo.",
+    ".obbbbbbbbbbbbo.",
+    ".obkkkkkkkkkkbo.",
+    ".obbbbbbbbbbbbo.",
+    ".obkkkkkkkbbbbo.",
+    ".obbbbbbbbbbbbo.",
+    ".obkkkkkkkkkbbo.",
+    ".oddddddddddddo.",
+    ".ooooooHHoooooo.",
+    ".......Hh.......",
+    ".......Hh.......",
+    ".......Hh.......",
+    ".......Hh.......",
+    ".......oo.......",
+], {"b": (204, 168, 110), "d": (160, 124, 76), "k": (110, 82, 48), "h": (150, 112, 62), "H": (112, 80, 42)})
 
 # ---------------------------------------------------------------- pack items atlas
 inames = list(items.keys())

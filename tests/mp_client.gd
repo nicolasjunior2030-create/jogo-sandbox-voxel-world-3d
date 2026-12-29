@@ -89,6 +89,20 @@ func _run() -> int:
 	s.player_use(tgt, "cobblestone")
 	check(await wait_until(func(): return s.world.get_block(x3, y3, z2) == Registry.id_of("cobblestone"), 10.0), "placement confirmed by host")
 	check(await wait_until(func(): return p.inventory.count("cobblestone") == 4, 5.0), "host told client to consume the item")
+	# a sign on the side of that block: the host places it and opens our editor
+	p.inventory.set_slot(0, Inventory.make("sign", 3))
+	var stgt := {"pos": Vector3i(x3, y3, z2), "normal": Vector3i(0, 0, -1), "block": Registry.id_of("cobblestone"), "point": Vector3(x3 + 0.5, y3 + 0.5, z2), "dist": 3.0}
+	s.player_use(stgt, "sign")
+	var sq2 := Vector3i(x3, y3, z2 - 1)
+	check(await wait_until(func(): return s.world.get_block(sq2.x, sq2.y, sq2.z) == Registry.id_of("wall_sign_n"), 10.0), "sign placed by the host")
+	check(await wait_until(func(): return s.ui.sign_open, 5.0), "the host opened the sign editor here")
+	s.ui._sign_edits[0].text = "Placa"
+	s.ui._sign_edits[1].text = "do cliente"
+	s.ui._sign_done()
+	check(await wait_until(func(): return s.sign_texts.text_at(sq2) == "Placa\ndo cliente\n\n", 10.0), "our sign text came back from the host")
+	await wait(0.3)
+	var gold := Vector3i(floori(spawn.x) + 3, floori(spawn.y) + 5, floori(spawn.z))
+	Net.send_sign(gold, ["nao", "e", "placa"])   # not a sign: the host must ignore it
 	Net.send_chat("ola do cliente")
 	p.inventory.add_item("diamond", 5)
 	s.player_drop_stack({"id": "dirt", "n": 1})
@@ -102,6 +116,8 @@ func _run() -> int:
 	check(await wait_until(func(): return p.health < 20.0, 10.0), "damage from host applied (hp %.1f)" % p.health)
 	check(await wait_until(func(): return s.weather.kind == Weather.THUNDER, 5.0), "host's thunderstorm received")
 	check(await wait_until(func(): return s.weather.strikes > 0, 5.0), "host's lightning strike seen by the client")
+	var hsq := p1 + Vector3i(0, 0, -1)
+	check(await wait_until(func(): return s.sign_texts.text_at(hsq) == "Ola\ncliente\n\n", 10.0), "host's sign text shown on the client")
 	# illegal far break request
 	check(await wait_until(func(): return FileAccess.file_exists(sync_file("host_far")), 30.0), "host asked for the reach test")
 	var f := FileAccess.open(sync_file("host_far"), FileAccess.READ)

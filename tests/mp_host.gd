@@ -77,11 +77,19 @@ func run(t: SceneTree) -> int:
 	var bolt := spawn + Vector3(10, 0, 0)
 	s.weather.strike(bolt)
 	Net.broadcast_lightning(bolt)
+	# a sign written by the host, on the side of the gold block
+	var hs := {"pos": p1, "normal": Vector3i(0, 0, -1), "block": Registry.id_of("gold_block"), "point": Vector3(p1), "dist": 3.0}
+	s.use_item(s.player, hs, "sign")
+	check(s.apply_sign_text(s.player, p1 + Vector3i(0, 0, -1), ["Ola", "cliente"]), "host wrote on a sign")
 	FileAccess.open(sync_dir() + "/host_acted", FileAccess.WRITE).store_string("ok")
 	# actions requested by the client must be validated and applied here
 	check(await wait_until(func(): return FileAccess.file_exists(sync_dir() + "/client_acted"), 60.0), "client acted")
 	check(await wait_until(func(): return s.world.get_block(x2, y2, z2) == 0, 40.0), "client break applied on server (%s at %d,%d,%d)" % [Registry.block_name(b2), x2, y2, z2])
 	check(await wait_until(func(): return s.world.get_block(x3, y3, z2) == Registry.id_of("cobblestone"), 20.0), "client placement applied on server")
+	var sq2 := Vector3i(x3, y3, z2 - 1)
+	check(await wait_until(func(): return s.world.get_block_entity(sq2).get("lines", []) == ["Placa", "do cliente", "", ""], 20.0),
+		"client's sign text applied on the server")
+	check(s.world.get_block_entity(p1).is_empty(), "client's text for a block that is not a sign ignored")
 	check(await wait_until(func(): return chat_log.has("<Cliente> ola do cliente"), 20.0), "client chat received")
 	check(await wait_until(func(): return is_instance_valid(rp) and rp.position.distance_to(spawn) > 1.0, 20.0), "client movement synced")
 	check(await wait_until(func(): return is_instance_valid(rp) and str(rp.player_data.get("inv", {})).contains("diamond"), 20.0), "client inventory snapshot received")

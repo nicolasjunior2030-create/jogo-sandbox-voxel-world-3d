@@ -16,6 +16,7 @@ var kind := "single"            # single | host | client
 var world: World
 var sky: SkyManager
 var weather: Weather
+var sign_texts: SignTexts
 var entities: EntityManager
 var player: Player
 var ui: Node
@@ -75,6 +76,11 @@ func _ready() -> void:
 	world.render_distance = int(Settings.get_v("render_distance", 6))
 	add_child(world)
 	world.block_changed.connect(_on_block_changed)
+	sign_texts = SignTexts.new()
+	sign_texts.name = "SignTexts"
+	sign_texts.session = self
+	sign_texts.world = world
+	add_child(sign_texts)
 
 	entities = EntityManager.new()
 	entities.name = "Entities"
@@ -625,6 +631,9 @@ func drop_block_items(pos: Vector3i, block: int, tool: String) -> void:
 func on_block_entity_removed(p: Vector3i, be: Dictionary) -> void:
 	_tickers.erase(p)
 	if not is_server():
+		# a client only closes the screen it had open on that block
+		if ui:
+			ui.on_container_removed(p)
 		return
 	var c := Vector3(p) + Vector3(0.5, 0.5, 0.5)
 	match be.get("type", ""):
@@ -794,6 +803,14 @@ func _interact_block(actor: Node, p: Vector3i, b: int, held_id: String) -> Dicti
 		"furnace":
 			var be := _ensure_furnace(p)
 			return {"open": {"ui": "furnace", "pos": p, "data": be.duplicate(true)}}
+		"sign":
+			if actor.get("mode") == "adventure":
+				return {"msg": "No modo aventura as placas não podem ser editadas."}
+			var be := world.get_block_entity(p)
+			if be.get("type", "") != "sign":
+				be = {"type": "sign", "block": Registry.block_name(b), "lines": SignTexts.clean_lines([])}
+				world.set_block_entity(p, be)
+			return {"open": {"ui": "sign", "pos": p, "data": be.duplicate(true)}}
 		"bed":
 			return _use_bed(actor, p)
 		"altar":
@@ -947,6 +964,24 @@ func plan_place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 				var wall := world.get_block_v(q - normal)
 				if Registry.solid[wall] == 0 or Registry.liquid[wall] != 0:
 					plan["why"] = ("A escada" if places == "ladder" else "O cipó") + " precisa de uma parede firme."
+		"sign":
+			if normal.y == 0:
+				# on the side of a block, its text facing out
+				var face := {Vector3i(0, 0, 1): "s", Vector3i(0, 0, -1): "n", Vector3i(1, 0, 0): "e", Vector3i(-1, 0, 0): "w"}
+				if not face.has(normal):
+					return {}
+				nm = "wall_sign_" + face[normal]
+				var wall := world.get_block_v(q - normal)
+				if Registry.solid[wall] == 0 or Registry.liquid[wall] != 0:
+					plan["why"] = "A placa precisa de uma parede firme."
+			elif normal.y > 0:
+				# standing on a block, its text towards the player
+				if absf(look.x) > absf(look.z):
+					nm = "sign_w" if look.x > 0 else "sign_e"
+				else:
+					nm = "sign_n" if look.z > 0 else "sign_s"
+			else:
+				return {}
 		"oak_stairs", "cobblestone_stairs":
 			var d := "n"
 			if absf(look.x) > absf(look.z):
@@ -1005,14 +1040,20 @@ func _place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 	if Registry.front_tex[nid] >= 0:
 		world.set_block_meta(q, int(plan["facing"]))
 		meta_v = int(plan["facing"])
+	var fx := {"ok": true, "consume": 0 if mode == "creative" else 1, "meta": meta_v}
 	if nm == "chest":
 		world.set_block_entity(q, {"type": "chest", "items": _empty_slots(27)})
 	elif nm == "furnace":
 		_ensure_furnace(q)
+	elif info.has("sign"):
+		# a new sign opens its text editor for whoever placed it
+		var be := {"type": "sign", "block": nm, "lines": SignTexts.clean_lines([])}
+		world.set_block_entity(q, be)
+		fx["open"] = {"ui": "sign", "pos": q, "data": be.duplicate(true)}
 	Audio.play_place(info.get("sound", "stone"), Vector3(q) + Vector3(0.5, 0.5, 0.5))
 	if actor is Player:
 		progress.on_event("place", nm)
-	return {"ok": true, "consume": 0 if mode == "creative" else 1, "meta": meta_v}
+	return fx
 
 
 static func _facing_from_look(look: Vector3) -> int:
@@ -1278,6 +1319,33 @@ func _tick_spawner(p: Vector3i, be: Dictionary, dt: float) -> void:
 				if m:
 					entities.burst(m.center(), Color(0.8, 0.3, 0.2), 10, 2.0)
 				break
+
+
+## The sign editor's "Pronto": sends the text to the host, or applies it here.
+func set_sign_text(p: Vector3i, lines: Array) -> void:
+	if kind == "client":
+		Net.send_sign(p, SignTexts.clean_lines(lines))
+	else:
+		apply_sign_text(player, p, lines)
+
+
+## Host side: new text for the sign at p, written by actor. Refused (false)
+## when there is no sign there, the actor is too far away, or the game mode
+## does not allow changing the world.
+func apply_sign_text(actor: Node, p: Vector3i, lines: Array) -> bool:
+	var be := world.get_block_entity(p)
+	if be.get("type", "") != "sign":
+		return false
+	var mode: String = actor.get("mode")
+	if mode == "spectator" or mode == "adventure":
+		return false
+	if actor.eye_position().distance_to(Vector3(p) + Vector3(0.5, 0.5, 0.5)) > 9.0:
+		return false
+	be["lines"] = SignTexts.clean_lines(lines)
+	world.set_block_entity(p, be)
+	if kind == "host":
+		Net.push_container(p, be)
+	return true
 
 
 ## Container contents changed by a UI (local) or a remote client.

@@ -65,6 +65,26 @@ func run(t: SceneTree) -> int:
 	p.inventory.set_slot(0, Inventory.make("furnace", 1))
 	await wait(0.5)
 	await shot("furnace")
+	# signs: one on a wall, one standing, and the text editor
+	var wall := base + Vector3i(0, 0, -4)
+	for x in range(wall.x - 2, wall.x + 3):
+		for y in range(wall.y, wall.y + 3):
+			s.world.set_block(x, y, wall.z, Registry.id_of("oak_planks"))
+	p.yaw = 0.0
+	p.pitch = deg_to_rad(-6)
+	var fx: Dictionary = s.use_item(p, {"pos": wall + Vector3i(-1, 1, 0), "normal": Vector3i(0, 0, 1), "block": Registry.id_of("oak_planks"),
+		"point": Vector3(wall), "dist": 3.0}, "sign")
+	s.apply_sign_text(p, wall + Vector3i(-1, 1, 1), ["Bem-vindo", "à minha", "casa!", ""])
+	s.use_item(p, {"pos": base + Vector3i(1, -1, -2), "normal": Vector3i(0, 1, 0), "block": Registry.id_of("stone_bricks"),
+		"point": Vector3(base), "dist": 3.0}, "sign")
+	s.apply_sign_text(p, base + Vector3i(1, 0, -2), ["Mina", "→ norte", "", "perigo!"])
+	p.inventory.set_slot(0, Inventory.make("sign", 4))
+	await wait(1.0)
+	await shot("signs")
+	s.apply_effects(p, fx)
+	await wait(0.3)
+	await shot("sign_editor")
+	s.ui.close_all()
 	SaveManager.delete_world(id)
 	finished = true
 	return 0

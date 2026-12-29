@@ -244,6 +244,25 @@ B(132, "mossy_stone_bricks", "Tijolos de Pedra Musgosos", "mossy_stone_bricks", 
   tool_level=0, sound=STONE_SND)
 B(133, "cracked_stone_bricks", "Tijolos de Pedra Rachados", "cracked_stone_bricks", hardness=1.5, tool="pickaxe",
   tool_level=0, sound=STONE_SND)
+# signs, named after the side their text faces (s = +z, n = -z, e = +x, w = -x).
+# "sign" tells the text renderer where the text goes: face normal and centre in block units.
+SIGN_KW = dict(render="box", solid=False, opaque=False, hardness=1.0, tool="axe", drops="sign", item=False, sound="wood",
+               sky_block=False, interact="sign", fuel=10)
+POST = [7, 0, 7, 9, 8, 9]
+for i, (f_, n_, board, at) in enumerate([
+        ("s", [0, 1], [1, 8, 7, 15, 16, 9], [0.5, 0.75, 9 / 16 + 0.004]),
+        ("n", [0, -1], [1, 8, 7, 15, 16, 9], [0.5, 0.75, 7 / 16 - 0.004]),
+        ("e", [1, 0], [7, 8, 1, 9, 16, 15], [9 / 16 + 0.004, 0.75, 0.5]),
+        ("w", [-1, 0], [7, 8, 1, 9, 16, 15], [7 / 16 - 0.004, 0.75, 0.5])]):
+    B(134 + i, f"sign_{f_}", "Placa", "sign", boxes=[POST, board], needs_support=True,
+      sign={"face": n_, "at": at}, **SIGN_KW)
+for i, (f_, n_, board, at, wall) in enumerate([
+        ("s", [0, 1], [1, 4, 0, 15, 12, 2], [0.5, 0.5, 2 / 16 + 0.004], [0, 0, -1]),
+        ("n", [0, -1], [1, 4, 14, 15, 12, 16], [0.5, 0.5, 14 / 16 - 0.004], [0, 0, 1]),
+        ("e", [1, 0], [0, 4, 1, 2, 12, 15], [2 / 16 + 0.004, 0.5, 0.5], [-1, 0, 0]),
+        ("w", [-1, 0], [14, 4, 1, 16, 12, 15], [14 / 16 - 0.004, 0.5, 0.5], [1, 0, 0])]):
+    B(138 + i, f"wall_sign_{f_}", "Placa", "sign", boxes=[board], attach=wall,
+      sign={"face": n_, "at": at}, **SIGN_KW)
 
 # icon specs for the texture tool
 icon_specs = {}
@@ -351,6 +370,7 @@ for n, d, extra in [
     ("oak_stairs", "Escada de Carvalho", {"places": "oak_stairs"}),
     ("cobblestone_stairs", "Escada de Pedregulho", {"places": "cobblestone_stairs"}),
     ("vine", "Cipó", {"places": "vine"}),
+    ("sign", "Placa", {"places": "sign", "fuel": 10, "stack": 16}),
 ]:
     I(n, d, **extra)
 
@@ -423,6 +443,7 @@ R("lumen_crystal", 2, {"starlight_gem": 1, "glass": 2})
 R("crystal_block", 4, {"starlight_gem": 1, "magma_crystal": 1})
 R("xp_bottle", 1, {"glass": 1, "lumen_crystal": 1, "emerald": 1})
 R("melon", 1, {"melon_slice": 9})
+R("sign", 3, {"#planks": 6, "stick": 1})
 R("mossy_stone_bricks", 1, {"stone_bricks": 1, "vine": 1}, "none")
 R("mossy_cobblestone", 1, {"cobblestone": 1, "vine": 1}, "none")
 

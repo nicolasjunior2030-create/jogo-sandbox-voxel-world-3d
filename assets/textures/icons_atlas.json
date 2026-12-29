@@ -1,7 +1,7 @@
 {
  "tile": 32,
  "columns": 16,
- "count": 192,
+ "count": 193,
  "tiles": {
   "grass": 0,
   "dirt": 1,
@@ -194,6 +194,7 @@
   "shears": 188,
   "flint_and_steel": 189,
   "xp_bottle": 190,
-  "melon_slice": 191
+  "melon_slice": 191,
+  "sign": 192
  }
 }

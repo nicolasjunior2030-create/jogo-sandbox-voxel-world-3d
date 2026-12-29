@@ -8,6 +8,7 @@ extends Node3D
 
 signal block_changed(pos: Vector3i, old_id: int, new_id: int)
 signal chunk_ready(key: Vector2i)
+signal block_entity_changed(pos: Vector3i)
 
 var dimension := Voxel.DIM_OVERWORLD
 var world_seed := 0
@@ -590,6 +591,7 @@ func set_block(x: int, y: int, z: int, id: int, notify := true, schedule := true
 	if ch.block_entities.has(p) and Registry.block_name(id) != str(ch.block_entities[p].get("block", Registry.block_name(old))):
 		var be: Dictionary = ch.block_entities[p]
 		ch.block_entities.erase(p)
+		block_entity_changed.emit(p)
 		var gm := get_parent()
 		if gm and gm.has_method("on_block_entity_removed"):
 			gm.on_block_entity_removed(p, be)
@@ -917,6 +919,7 @@ func set_block_entity(p: Vector3i, data: Dictionary) -> void:
 	else:
 		ch.block_entities[p] = data
 	ch.modified = true
+	block_entity_changed.emit(p)
 
 
 func all_block_entities(types: Array) -> Array:

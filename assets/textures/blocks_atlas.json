@@ -1,7 +1,7 @@
 {
  "tile": 16,
  "columns": 16,
- "count": 124,
+ "count": 125,
  "tiles": {
   "dirt": 0,
   "stone": 1,
@@ -126,6 +126,7 @@
   "melon_side": 120,
   "melon_top": 121,
   "mossy_stone_bricks": 122,
-  "cracked_stone_bricks": 123
+  "cracked_stone_bricks": 123,
+  "sign": 124
  }
 }

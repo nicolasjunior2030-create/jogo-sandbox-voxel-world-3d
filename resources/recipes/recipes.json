@@ -881,6 +881,15 @@
    "station": "crafting_table"
   },
   {
+   "result": "sign",
+   "count": 3,
+   "ingredients": {
+    "#planks": 6,
+    "stick": 1
+   },
+   "station": "crafting_table"
+  },
+  {
    "result": "mossy_stone_bricks",
    "count": 1,
    "ingredients": {

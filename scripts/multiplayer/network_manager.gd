@@ -475,6 +475,10 @@ func send_container(p: Vector3i, data: Dictionary) -> void:
 	_rpc_container_update.rpc_id(1, p, data)
 
 
+func send_sign(p: Vector3i, lines: Array) -> void:
+	_rpc_sign_text.rpc_id(1, p, lines)
+
+
 func send_take_xp(p: Vector3i) -> void:
 	_rpc_take_xp.rpc_id(1, p)
 
@@ -989,6 +993,14 @@ func _rpc_container_update(p: Vector3i, data: Dictionary) -> void:
 				clean[k] = s if _valid_stack(s) else null
 	if not clean.is_empty():
 		session.set_container(p, clean)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_sign_text(p: Vector3i, lines: Array) -> void:
+	var rp := _sender_rp("sign", 0.2)
+	if rp == null:
+		return
+	session.apply_sign_text(rp, p, lines)
 
 
 @rpc("any_peer", "call_remote", "reliable")

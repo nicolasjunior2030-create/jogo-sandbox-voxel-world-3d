@@ -809,6 +809,13 @@
    "name": "vine",
    "display": "Cipó",
    "places": "vine"
+  },
+  {
+   "name": "sign",
+   "display": "Placa",
+   "places": "sign",
+   "fuel": 10,
+   "stack": 16
   }
  ]
 }

@@ -24,6 +24,10 @@ var _chat_edit: LineEdit
 var _fade: ColorRect
 var _layout_bar: Control
 var _player_list: Label
+var _sign: Control
+var _sign_edits: Array = []
+var _sign_pos := Vector3i.ZERO
+var sign_open := false
 var _hidden_hud := false
 
 const TIPS := [
@@ -59,6 +63,7 @@ func _ready() -> void:
 	_build_pause()
 	_build_death()
 	_build_chat()
+	_build_sign()
 	_build_loading()
 	_build_layout_bar()
 	_fade = ColorRect.new()
@@ -82,11 +87,12 @@ func _update_touch_visibility() -> void:
 
 
 func is_blocking() -> bool:
-	return inventory.visible or _pause.visible or _settings_wrap.visible or _death.visible or chat_open or _loading.visible or touch.editing
+	return inventory.visible or _pause.visible or _settings_wrap.visible or _death.visible or chat_open or sign_open \
+		or _loading.visible or touch.editing
 
 
 func _any_screen() -> bool:
-	return inventory.visible or _pause.visible or _settings_wrap.visible or chat_open
+	return inventory.visible or _pause.visible or _settings_wrap.visible or chat_open or sign_open
 
 
 # ------------------------------------------------------------------ building
@@ -208,6 +214,74 @@ func _build_chat() -> void:
 	bar.add_child(UITheme.button("✕", close_all, 56))
 
 
+## Sign editor: four lines, kept at the top of the screen so the phone's
+## keyboard does not cover them. Enter moves to the next line; on the last
+## one, or with "Pronto", the text is saved.
+func _build_sign() -> void:
+	_sign = _full()
+	_sign.add_child(UITheme.dim_background())
+	var p := UITheme.panel()
+	UITheme.anchor(p, Control.PRESET_CENTER_TOP, Vector2(-270, 12), Vector2(540, 0))
+	_sign.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	p.add_child(v)
+	v.add_child(UITheme.label("Escreva na placa", 26, UITheme.C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	for i in SignTexts.LINES:
+		var e := LineEdit.new()
+		e.max_length = SignTexts.LINE_MAX
+		e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		e.placeholder_text = "Linha %d" % (i + 1)
+		e.custom_minimum_size = Vector2(0, 50)
+		e.select_all_on_focus = false
+		var idx := i
+		e.text_submitted.connect(func(_t: String): _sign_next(idx))
+		# the LineEdit has focus, so Esc never reaches _unhandled_input
+		e.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+				e.accept_event()
+				close_all())
+		v.add_child(e)
+		_sign_edits.append(e)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(UITheme.button("Pronto", _sign_done, 190))
+	row.add_child(UITheme.button("Cancelar", close_all, 190))
+	v.add_child(row)
+
+
+func _open_sign(d: Dictionary) -> void:
+	_sign_pos = d.get("pos", Vector3i.ZERO)
+	var lines := SignTexts.clean_lines(d.get("data", {}).get("lines", []))
+	for i in _sign_edits.size():
+		_sign_edits[i].text = lines[i]
+	sign_open = true
+	_sign.visible = true
+	var first: LineEdit = _sign_edits[0]
+	first.grab_focus()
+	first.caret_column = first.text.length()
+
+
+func _sign_next(i: int) -> void:
+	if i + 1 < _sign_edits.size():
+		var e: LineEdit = _sign_edits[i + 1]
+		e.grab_focus()
+		e.caret_column = e.text.length()
+	else:
+		_sign_done()
+
+
+func _sign_done() -> void:
+	if not sign_open:
+		return
+	var lines: Array = []
+	for e in _sign_edits:
+		lines.append(e.text)
+	session.set_sign_text(_sign_pos, lines)
+	close_all()
+
+
 func _build_loading() -> void:
 	_loading = _full()
 	var bg := TextureRect.new()
@@ -268,6 +342,11 @@ func close_all() -> void:
 	_settings_wrap.visible = false
 	chat_open = false
 	_chat.visible = false
+	if sign_open:
+		sign_open = false
+		_sign.visible = false
+		for e in _sign_edits:
+			e.release_focus()
 	_capture()
 
 
@@ -292,6 +371,8 @@ func open_block_ui(d: Dictionary) -> void:
 			inventory.open("chest", d)
 		"furnace":
 			inventory.open("furnace", d)
+		"sign":
+			_open_sign(d)
 
 
 func try_open_block_ui(_p: Vector3i, _b: int) -> bool:
@@ -304,6 +385,8 @@ func open_trade(info: Dictionary) -> void:
 
 
 func on_container_removed(p: Vector3i) -> void:
+	if sign_open and _sign_pos == p:
+		close_all()
 	if inventory.visible and inventory.container_pos == p and (inventory.mode == "chest" or inventory.mode == "furnace"):
 		inventory.cursor = null
 		inventory.close()
@@ -458,7 +541,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		back_pressed()
 		get_viewport().set_input_as_handled()
 		return
-	if chat_open:
+	if chat_open or sign_open:
 		return
 	if event.is_action_pressed("inventory"):
 		if inventory.visible:

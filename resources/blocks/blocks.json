@@ -2625,6 +2625,382 @@
    "tool": "pickaxe",
    "tool_level": 0,
    "sound": "stone"
+  },
+  {
+   "id": 134,
+   "name": "sign_s",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     7,
+     0,
+     7,
+     9,
+     8,
+     9
+    ],
+    [
+     1,
+     8,
+     7,
+     15,
+     16,
+     9
+    ]
+   ],
+   "needs_support": true,
+   "sign": {
+    "face": [
+     0,
+     1
+    ],
+    "at": [
+     0.5,
+     0.75,
+     0.5665
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 135,
+   "name": "sign_n",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     7,
+     0,
+     7,
+     9,
+     8,
+     9
+    ],
+    [
+     1,
+     8,
+     7,
+     15,
+     16,
+     9
+    ]
+   ],
+   "needs_support": true,
+   "sign": {
+    "face": [
+     0,
+     -1
+    ],
+    "at": [
+     0.5,
+     0.75,
+     0.4335
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 136,
+   "name": "sign_e",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     7,
+     0,
+     7,
+     9,
+     8,
+     9
+    ],
+    [
+     7,
+     8,
+     1,
+     9,
+     16,
+     15
+    ]
+   ],
+   "needs_support": true,
+   "sign": {
+    "face": [
+     1,
+     0
+    ],
+    "at": [
+     0.5665,
+     0.75,
+     0.5
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 137,
+   "name": "sign_w",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     7,
+     0,
+     7,
+     9,
+     8,
+     9
+    ],
+    [
+     7,
+     8,
+     1,
+     9,
+     16,
+     15
+    ]
+   ],
+   "needs_support": true,
+   "sign": {
+    "face": [
+     -1,
+     0
+    ],
+    "at": [
+     0.4335,
+     0.75,
+     0.5
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 138,
+   "name": "wall_sign_s",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     1,
+     4,
+     0,
+     15,
+     12,
+     2
+    ]
+   ],
+   "attach": [
+    0,
+    0,
+    -1
+   ],
+   "sign": {
+    "face": [
+     0,
+     1
+    ],
+    "at": [
+     0.5,
+     0.5,
+     0.129
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 139,
+   "name": "wall_sign_n",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     1,
+     4,
+     14,
+     15,
+     12,
+     16
+    ]
+   ],
+   "attach": [
+    0,
+    0,
+    1
+   ],
+   "sign": {
+    "face": [
+     0,
+     -1
+    ],
+    "at": [
+     0.5,
+     0.5,
+     0.871
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 140,
+   "name": "wall_sign_e",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     0,
+     4,
+     1,
+     2,
+     12,
+     15
+    ]
+   ],
+   "attach": [
+    -1,
+    0,
+    0
+   ],
+   "sign": {
+    "face": [
+     1,
+     0
+    ],
+    "at": [
+     0.129,
+     0.5,
+     0.5
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
+  },
+  {
+   "id": 141,
+   "name": "wall_sign_w",
+   "display": "Placa",
+   "tex": {
+    "all": "sign"
+   },
+   "boxes": [
+    [
+     14,
+     4,
+     1,
+     16,
+     12,
+     15
+    ]
+   ],
+   "attach": [
+    1,
+    0,
+    0
+   ],
+   "sign": {
+    "face": [
+     -1,
+     0
+    ],
+    "at": [
+     0.871,
+     0.5,
+     0.5
+    ]
+   },
+   "render": "box",
+   "solid": false,
+   "opaque": false,
+   "hardness": 1.0,
+   "tool": "axe",
+   "drops": "sign",
+   "item": false,
+   "sound": "wood",
+   "sky_block": false,
+   "interact": "sign",
+   "fuel": 10
   }
  ]
 }
