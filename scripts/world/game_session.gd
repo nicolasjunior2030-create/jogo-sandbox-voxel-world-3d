@@ -643,6 +643,11 @@ func player_use(target: Dictionary, held_id: String) -> bool:
 		# the host validates and answers with effects (UI to open, items to consume...)
 		var b: int = int(target.get("block", 0)) if not target.is_empty() else 0
 		var interactive := b != 0 and Registry.block(b).has("interact") and not player.sneaking
+		if interactive and Registry.block(b).get("interact", "") == "altar":
+			var need := altar_need(b)
+			if held_id != need[0] or player.inventory.count(need[0]) < int(need[1]):
+				hud.toast("O altar pede %d× %s." % [need[1], Registry.item_display(need[0])])
+				return true
 		Net.send_use(target, held_id, player.sneaking)
 		return Registry.item_block(held_id) > 0 or Registry.item(held_id).has("places") or interactive or Registry.item(held_id).has("use")
 	var fx := use_item(player, target, held_id)
@@ -835,14 +840,35 @@ func _use_bed(actor: Node, p: Vector3i) -> Dictionary:
 	return {"msg": "Aguardando os outros jogadores dormirem...", "ok": true}
 
 
-func _use_altar(_actor: Node, p: Vector3i, b: int, held_id: String) -> Dictionary:
+## [item, count] an altar block asks for.
+static func altar_need(b: int) -> Array:
 	var boss: String = Registry.block(b).get("altar", "")
-	var need := {"magma_golem": ["ember_shard", 8], "void_warden": ["starlight_gem", 3]}.get(boss, ["", 0]) as Array
+	return {"magma_golem": ["ember_shard", 8], "void_warden": ["starlight_gem", 3]}.get(boss, ["", 0]) as Array
+
+
+## How many of `id` the actor carries. Remote players: the last inventory
+## snapshot their client reported (see the trust model in DEVELOPMENT.md).
+func _actor_count(actor: Node, id: String) -> int:
+	if actor is Player:
+		return (actor as Player).inventory.count(id)
+	var inv = actor.get("player_data").get("inv", {}) if actor.get("player_data") is Dictionary else {}
+	var n := 0
+	if inv is Dictionary:
+		for k in ["slots", "armor"]:
+			for st in inv.get(k, []):
+				if st is Dictionary and st.get("id", "") == id:
+					n += int(st.get("n", 0))
+	return n
+
+
+func _use_altar(actor: Node, p: Vector3i, b: int, held_id: String) -> Dictionary:
+	var boss: String = Registry.block(b).get("altar", "")
+	var need := altar_need(b)
 	if active_boss != null and is_instance_valid(active_boss) and not active_boss.dead:
 		return {"msg": "O guardião deste lugar já despertou!"}
 	if difficulty == "peaceful":
 		return {"msg": "Os chefes não despertam no modo Pacífico."}
-	if held_id != need[0]:
+	if held_id != need[0] or _actor_count(actor, need[0]) < int(need[1]):
 		return {"msg": "O altar pede %d× %s." % [need[1], Registry.item_display(need[0])]}
 	var pos := Vector3(p) + Vector3(0.5, 1.2, 4.5)
 	var m: Mob = entities.spawn_mob(boss, pos, {"arena": [pos.x, pos.y, pos.z]})

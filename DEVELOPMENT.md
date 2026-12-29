@@ -157,9 +157,11 @@ Os comandos ficam em `tests/`. O runner é `tests/runner.tscn -- --test=<script>
 
 | Teste | O que cobre | Último resultado |
 |---|---|---|
-| `test_compile.gd` | Carrega e compila os 65 scripts e shaders | 0 falhas |
+| `test_compile.gd` | Carrega e compila todos os scripts e shaders | 0 falhas |
 | `test_gameplay.gd` | Cria mundo e carrega a cena real. Cobre andar, pular, correr, minerar e coletar, colocar, crafting com e sem bancada, inventário, paleta criativa, pausa, configurações, comer, dano, vaca, zumbi que detecta, persegue e morre, aldeão com trocas, salvar e recarregar (inventário, posição, bloco alterado) e ida e volta às duas dimensões | 0 falhas |
 | `test_settings.gd` | Muda cada configuração e confere o efeito: malha de folhas rápidas (−34 % de vértices), sombras, FOV, distância, resolução, brilho medido em pixels, FPS, nuvens, névoa, FPS na tela, objetivos, presets, volume, botões de toque e duração do dia. Também testa os atalhos F3, F5, E, Esc e T e o botão Voltar do Android | 0 falhas |
+| `test_systems.gd` | Cama (dormir pula a noite, ponto de renascimento, recusa de dia), enxada e terra arada, sementes, farinha de osso até o trigo maduro e colheita, fornalha (acende, funde 2 minérios, XP), baú (27 espaços, conteúdo cai ao quebrar), água que escorre, água + lava virando pedra, *spawner*, criaturas hostis à noite, reprodução (filhote nasce), domesticação de lobo, cavalo (domar, montar, andar, desmontar), arco (gasta flecha, acerta zumbi), altar (exige 8 fragmentos), Golem de Magma (barra de vida, derrota, objetivo), portal de brasa e morte/renascimento na cama | 45/45 |
+| `test_touch.gd` | Eventos reais `InputEventScreenTouch` e `ScreenDrag`: joystick anda, arrastar gira a câmera, toque rápido coloca, segurar minera, botões Pular, Agachar, Correr (modo persistente), Soltar (1 ou pilha), Inventário, Pausa, Chat e hotbar. Editor de layout (arrastar, salvar, padrão) e modo canhoto | 0 falhas |
 | `run_mp_test.sh` (`mp_host.gd` + `mp_client.gd`) | **Dois processos Godot** conectados por ENet em 127.0.0.1. Cobre conexão e identificação, mundo do cliente carregado, quebrar e colocar pelo cliente aplicados no servidor, consumo do item confirmado, blocos e entidades (vaca) do anfitrião replicados, chat nos dois sentidos, dano do servidor aplicado, movimento sincronizado, inventário do cliente recebido, item solto, pedido fora de alcance rejeitado e corrigido, desconexão detectada e dados do jogador salvos | 15/15 no anfitrião, 17/17 no cliente |
 | `visual_game.gd` | Capturas de HUD, criaturas, inventário, bancada, fornalha, pausa, configurações, noite e as duas dimensões | 10 capturas, revisadas |
 | `visual_menu.gd` | Capturas das telas do menu principal | 6 capturas, revisadas |
@@ -169,6 +171,8 @@ Como rodar:
 ```bash
 godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_gameplay.gd
 godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_settings.gd
+godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_systems.gd
+godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_touch.gd
 tests/run_mp_test.sh
 # capturas (precisam de renderizador real; num servidor sem tela use xvfb-run):
 xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 60 res://tests/runner.tscn -- --test=res://tests/visual_game.gd
@@ -179,12 +183,11 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 60 res://tests
 ## 4. Pendências e pontos não verificados
 
 Não estão quebrados, mas ainda **não foram exercitados por teste automatizado**:
-- Lutas contra chefes do começo ao fim, ativação de altares, construção de
-  portais pelo jogador (os testes usam viagem direta), dormir na cama,
-  fazendas e farinha de osso, *spawners*, reprodução e domesticação,
-  montaria, arco, aldeões abrindo portas, morte e renascimento.
-- Entrada por toque real (os testes acionam `player.input` diretamente e
-  enviam teclas). O editor de layout foi verificado só por captura.
+- Guardião do Vazio (o teste de chefe cobre o Golem de Magma), aldeões
+  abrindo portas no caminho, tosquia e ordenha, IA dos ataques especiais dos
+  chefes (o teste congela a IA e aplica dano).
+- Toque com vários dedos num aparelho real (o teste injeta os eventos no
+  viewport, sem tela física).
 - Desempenho em celular real (as medições foram feitas na CPU do contêiner,
   sem GPU).
 
@@ -244,6 +247,8 @@ Ainda não implementado:
 | Botão Voltar do Android fecharia o app | `quit_on_go_back` é verdadeiro por padrão | Desligado. Voltar fecha telas e abre a pausa; no menu, pede confirmação |
 | "Folhas detalhadas" e "Sombras" sem efeito | Opções sem consumidor | Implementado o modo rápido de folhas no mesher e as sombras de entidades |
 | Atalho de salvar (F5) sem ação no mapa | A ação `quicksave` não existia | Adicionada (F5) |
+| Altar invocava o chefe com menos itens que o exigido (achado pelo `test_systems`) | Só conferia o item na mão | Confere a quantidade no servidor (no cliente remoto, pelo último inventário reportado) e no cliente antes de enviar |
+| Botão "Correr" era desligado na hora se tocado com o jogador parado (achado pelo `test_touch`) | O jogador cancela `input.sprint` quando não anda | "Correr" virou um modo que persiste e é aplicado enquanto o joystick empurra para frente |
 | Runner reportava 0 falhas em testes abortados | Não havia sinal de término | Flag `finished` |
 | Inferência de tipo em `Variant` gerava erros | Uso de `:=` com valores dinâmicos | Tipos explícitos |
 
@@ -274,7 +279,7 @@ Ainda não implementado:
 ## 8. Próximos passos sugeridos
 1. Instalar o APK num celular Android e medir FPS por preset.
 2. Testar multiplayer entre dois aparelhos na mesma rede Wi-Fi.
-3. Testes automatizados para chefes, portais, cama, fazenda, reprodução e
-   montaria.
+3. Testes automatizados para o Guardião do Vazio e para os aldeões
+   abrindo portas.
 4. Descoberta de servidores na LAN (broadcast UDP).
 5. Build Gradle com SDK oficial e AAB de release.

@@ -68,6 +68,8 @@ O teste entre dois aparelhos ainda não foi feito (veja DEVELOPMENT.md).
 godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_compile.gd
 godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_gameplay.gd
 godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_settings.gd
+godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_systems.gd
+godot --headless --path . res://tests/runner.tscn -- --test=res://tests/test_touch.gd
 tests/run_mp_test.sh            # anfitrião + cliente reais via ENet em 127.0.0.1
 ```
 

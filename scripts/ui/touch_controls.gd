@@ -36,6 +36,9 @@ var _drag_btn := ""
 var _font: Font
 var _touches: Dictionary = {}          # index -> position (debug / edit)
 var _drop_t := -1.0
+## "Correr" is a mode: it stays on while the player walks and is applied
+## every frame (the player cancels input.sprint whenever it stops).
+var sprint_mode := false
 
 
 func _ready() -> void:
@@ -241,7 +244,8 @@ func _press_button(b: String, inp: PlayerInput) -> void:
 			else:
 				inp.sneak = not inp.sneak
 		"sprint":
-			inp.sprint = not inp.sprint
+			sprint_mode = not sprint_mode
+			inp.sprint = sprint_mode
 		"attack":
 			inp.attack = true
 			inp.attack_pressed = true
@@ -287,6 +291,7 @@ func release_all() -> void:
 	inp.fly_up = false
 	inp.fly_down = false
 	_btn_touch.clear()
+	sprint_mode = false
 	_joy_touch = -1
 	_look_touch = -1
 	_look_mining = false
@@ -299,6 +304,12 @@ func _process(delta: float) -> void:
 		return
 	if _drop_t >= 0.0:
 		_drop_t += delta
+	if sprint_mode:
+		var inp0: PlayerInput = session.player.input
+		if inp0.sneak:
+			sprint_mode = false
+		elif inp0.move.y > 0.1:
+			inp0.sprint = true
 	if _look_touch >= 0 and not editing:
 		_look_t += delta
 		if _look_t > 0.3 and not _look_mining and _look_moved < 40.0:
@@ -378,7 +389,7 @@ func _toggle_state(n: String) -> bool:
 		"sneak":
 			return inp.sneak and not session.player.flying
 		"sprint":
-			return inp.sprint
+			return sprint_mode or inp.sprint
 	return false
 
 

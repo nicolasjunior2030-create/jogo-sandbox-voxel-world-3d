@@ -102,7 +102,8 @@ func _ready() -> void:
 	_pickup_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pickup_box)
 	_objective = UITheme.label("", 18, UITheme.C_GOLD)
-	_objective.position = Vector2(14, 12)
+	# right of the touch chat button (top-left corner)
+	_objective.position = Vector2(110, 14)
 	_objective.size = Vector2(520, 60)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_objective)
