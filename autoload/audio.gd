@@ -33,6 +33,9 @@ var _amb_name: Array[String] = ["", ""]
 var _amb_target := ""
 var _amb_cur := 0
 var _amb_level := 1.0
+var _weather: AudioStreamPlayer        # rain / snow wind, layered over the ambience
+var _weather_name := ""
+var _weather_level := 0.0
 var enabled := true
 
 
@@ -68,6 +71,10 @@ func _ready() -> void:
 		a.volume_db = -80.0
 		add_child(a)
 		_amb.append(a)
+	_weather = AudioStreamPlayer.new()
+	_weather.bus = "Ambient"
+	_weather.volume_db = -80.0
+	add_child(_weather)
 
 
 func _load_manifest() -> void:
@@ -192,12 +199,29 @@ func set_ambient_level(v: float) -> void:
 	_amb_level = clampf(v, 0.0, 1.0)
 
 
+## Weather loop ("amb_rain", "amb_snow" or "" for none) at a 0..1 level.
+func set_weather_loop(name: String, level: float) -> void:
+	_weather_level = clampf(level, 0.0, 1.0) if name != "" else 0.0
+	if name != "" and name != _weather_name and streams.has(name):
+		_weather_name = name
+		_weather.stream = streams[name]
+		_weather.volume_db = -60.0
+		_weather.play()
+
+
+func weather_loop() -> String:
+	return _weather_name if _weather.playing else ""
+
+
 func stop_all() -> void:
 	_music.stop()
 	for a in _amb:
 		a.stop()
 	_amb_name = ["", ""]
 	_amb_target = ""
+	_weather.stop()
+	_weather_name = ""
+	_weather_level = 0.0
 	for p in _pool3d:
 		p.stop()
 
@@ -221,6 +245,13 @@ func _process(delta: float) -> void:
 					_music.volume_db = 0.0
 					_music.play()
 			_music_gap = randf_range(25.0, 70.0)
+	# weather layer: follows its level, stops once silent
+	if _weather_name != "":
+		var wv := (linear_to_db(_weather_level) - 9.0) if _weather_level > 0.002 else -60.0
+		_weather.volume_db = move_toward(_weather.volume_db, wv, delta * 15.0)
+		if _weather_level <= 0.002 and _weather.volume_db <= -59.0:
+			_weather.stop()
+			_weather_name = ""
 	# ambience cross-fade between two players
 	if _amb_target != _amb_name[_amb_cur]:
 		var other := 1 - _amb_cur

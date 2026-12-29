@@ -61,6 +61,7 @@ func _build() -> void:
 	_slider(g, "Brilho", "brightness", 0.0, 1.0, 0.05)
 	_slider(g, "Limite de FPS (0 = sem limite)", "max_fps", 0, 144, 5)
 	_check(g, "Nuvens", "clouds")
+	_check(g, "Chuva e neve", "weather_effects")
 	_check(g, "Sombras", "shadows")
 	_check(g, "Névoa", "fog")
 	_check(g, "Folhas detalhadas", "fancy_leaves")

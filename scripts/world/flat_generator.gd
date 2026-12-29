@@ -23,6 +23,10 @@ func biome_name(_id: int) -> String:
 	return "Plano"
 
 
+func precipitation(_biome: int, _y: int) -> int:
+	return PRECIP_RAIN
+
+
 func generate(chunk: Chunk) -> void:
 	var blocks := chunk.blocks
 	var rng := RandomNumberGenerator.new()

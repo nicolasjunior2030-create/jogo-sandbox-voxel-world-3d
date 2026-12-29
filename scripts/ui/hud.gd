@@ -252,9 +252,9 @@ func _debug_text() -> String:
 	if c:
 		biome = w.generator.biome_name(c.biome[((floori(pos.z) & 15) << 4) | (floori(pos.x) & 15)])
 	var dir: String = ["Norte (-Z)", "Oeste (-X)", "Sul (+Z)", "Leste (+X)"][posmod(roundi(p.yaw / (PI / 2.0)), 4)]
-	return "Voxel World 3D %s\nXYZ: %.1f / %.1f / %.1f\nChunk: %d, %d  Bioma: %s\nDireção: %s\nDimensão: %s  Hora: %s (dia %d)\nChunks: %d  Malhas: %d  Ger.: %.1f ms  Malha: %.1f ms\nEntidades: %d  Luz: %d / céu %.0f\nAlvo: %s" % [
+	return "Voxel World 3D %s\nXYZ: %.1f / %.1f / %.1f\nChunk: %d, %d  Bioma: %s\nDireção: %s\nDimensão: %s  Hora: %s (dia %d)  Clima: %s\nChunks: %d  Malhas: %d  Ger.: %.1f ms  Malha: %.1f ms\nEntidades: %d  Luz: %d / céu %.0f\nAlvo: %s" % [
 		ProjectSettings.get_setting("application/config/version"), pos.x, pos.y, pos.z, ch.x, ch.y, biome, dir,
-		UITheme.dimension_name(w.dimension), session.sky.clock_string(), session.sky.day_count + 1,
+		UITheme.dimension_name(w.dimension), session.sky.clock_string(), session.sky.day_count + 1, session.weather.name_of(),
 		w.chunks.size(), w.stats.get("meshes", 0), w.stats["gen_ms"], w.stats["mesh_ms"], session.entities.entities.size(),
 		w.get_light(floori(pos.x), floori(pos.y + 1), floori(pos.z)), w.get_sky_light(floori(pos.x), floori(pos.y + 1), floori(pos.z)),
 		Registry.block_name(int(p.target["block"])) if not p.target.is_empty() else "-"]

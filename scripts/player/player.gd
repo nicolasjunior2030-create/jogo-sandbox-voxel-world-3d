@@ -573,7 +573,7 @@ func _survival(dt: float) -> void:
 			damage(float(touching), "cactus")
 	if _fire_time > 0.0:
 		_fire_time -= dt
-		if in_water:
+		if in_water or (session and session.weather and session.weather.is_raining_on(position + Vector3(0, 1.6, 0))):
 			_fire_time = 0.0
 		elif fmod(_fire_time, 1.0) < dt:
 			damage(1.0, "fire")

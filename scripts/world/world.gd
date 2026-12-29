@@ -34,6 +34,7 @@ var _gravity_queue: Dictionary = {}
 var _gravity_timer := 0.0
 var _tick_timer := 0.0
 var _rng := RandomNumberGenerator.new()
+var growth_boost := 1.0               # crops grow faster while it rains (set by Weather)
 var _sections_root: Node3D
 var _closing := false
 var stats := {"gen_ms": 0.0, "mesh_ms": 0.0, "chunks": 0, "meshes": 0}
@@ -1076,7 +1077,7 @@ func _random_ticks() -> void:
 						var wx := ch.key.x * 16 + lx
 						var wz := ch.key.y * 16 + lz
 						if b >= w0 and b < w3:
-							if get_block(wx, y - 1, wz) == FARMLAND and _rng.randf() < 0.35:
+							if get_block(wx, y - 1, wz) == FARMLAND and _rng.randf() < 0.35 * growth_boost:
 								set_block(wx, y, wz, b + 1)
 						elif b == SAPLING:
 							if _rng.randf() < 0.12:

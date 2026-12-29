@@ -325,6 +325,10 @@ func _environment_damage(dt: float) -> void:
 		return
 	if dying > 0.0:
 		return
+	if fire_time > 0.0:
+		var ses := _session()
+		if ses and ses.weather and ses.weather.is_raining_on(position + Vector3(0, height, 0)):
+			fire_time = 0.0
 	super(dt)
 
 
@@ -539,7 +543,8 @@ func _misc_think() -> void:
 	var s := _session()
 	# daylight burning
 	if burns and s and world.dimension == Voxel.DIM_OVERWORLD and not in_water and s.sky.daylight > 0.65:
-		if world.get_sky_light(floori(position.x), floori(position.y + height), floori(position.z)) >= 14.5:
+		if world.get_sky_light(floori(position.x), floori(position.y + height), floori(position.z)) >= 14.5 \
+				and not s.weather.is_raining_on(position + Vector3(0, height, 0)):
 			fire_time = maxf(fire_time, 3.0)
 	# chickens lay eggs
 	if def.get("eggs", false) and not baby:

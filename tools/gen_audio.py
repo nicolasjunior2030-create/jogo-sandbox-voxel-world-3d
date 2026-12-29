@@ -6,7 +6,7 @@ scratch (noise, oscillators, FFT filters, envelopes, convolution reverb), so
 the game ships only original audio. Output: OGG Vorbis files in
 assets/audio/{sfx,ambient,music} plus assets/audio/manifest.json.
 
-Usage: python3 tools/gen_audio.py   (needs numpy + ffmpeg)
+Usage: python3 tools/gen_audio.py [--only weather,music,...]   (needs numpy + ffmpeg)
 """
 import json
 import os
@@ -515,13 +515,63 @@ def gen_music():
     compose("boss_battle", 77, 52, [0, 1, 3, 5, 7, 8, 10], [(0, [0, 3, 7]), (1, [0, 4, 7]), (0, [0, 3, 7]), (10, [0, 4, 7])], 132, 20, "piano", density=0.85, reverb_mix=0.2)
 
 
+# ---------------------------------------------------------------- weather
+def gen_weather():
+    """Rain and snow loops and thunder. Uses its own random generator, so it gives
+    the same files whether it runs alone (--only weather) or with everything."""
+    global rng
+    saved, rng = rng, np.random.default_rng(4321)
+    d = 14.0
+    t = t_axis(d + 1)
+    # rain: steady hiss, a low body and many small drops
+    hiss = fft_filter(noise(d + 1), lo=600, hi=9000, tilt=-0.4) * (0.85 + 0.15 * np.sin(2 * np.pi * t / 4.3))
+    body = fft_filter(noise(d + 1), lo=90, hi=500) * 0.5
+    drops = np.zeros(len(t))
+    for i in range(int(d * 60)):
+        dd = rng.uniform(0.004, 0.012)
+        drop = fft_filter(noise(dd + 0.01), lo=1500, hi=7000)[:int(SR * dd)] * expdec(int(SR * dd), 300)
+        mix_at(drops, drop * rng.uniform(0.2, 1.0), rng.uniform(0, d))
+    write("ambient", "amb_rain", make_loop(norm(hiss * 0.55 + body + drops * 0.6, 0.5)), 2, True)
+    # snow: soft wind that rises and falls
+    gust = 0.55 + 0.45 * np.sin(2 * np.pi * t / 9.0) ** 2
+    wind = fft_filter(noise(d + 1), lo=60, hi=520) * gust + fft_filter(noise(d + 1), lo=2500, hi=6000) * 0.04
+    write("ambient", "amb_snow", make_loop(norm(wind, 0.4)), 2, True)
+    # thunder: a sharp crack and a long rumble (near), or only the rumble (far)
+    for name, crack_amt, dur, hi in (("thunder_near", 1.0, 5.0, 320), ("thunder_far", 0.0, 4.5, 200)):
+        n = int(SR * dur)
+        rumble = fft_filter(noise(dur), lo=22, hi=hi)
+        shape = np.zeros(n)
+        for k in range(7):
+            start = rng.uniform(0.0, dur * 0.45)
+            ln = rng.uniform(0.8, 2.6)
+            a = int(SR * start)
+            m = min(n - a, int(SR * ln))
+            shape[a:a + m] += env(m, 0.08, ln * 0.6) * rng.uniform(0.4, 1.0)
+        x = rumble * (shape / (shape.max() + 1e-9)) * env(n, 0.25 if crack_amt == 0 else 0.02, dur * 0.85)
+        if crack_amt > 0:
+            cl = int(SR * 0.35)
+            crack = fft_filter(noise(0.35), lo=300, hi=9000) * expdec(cl, 14)
+            for k in range(3):
+                mix_at(x, crack * rng.uniform(0.4, 1.0) * 0.8, rng.uniform(0.0, 0.25))
+        write("sfx", name, fade(norm(reverb(x, 2.0, 0.35, 2500), 0.9), 0.002, 0.3))
+    rng = saved
+
+
 if __name__ == "__main__":
-    gen_materials()
-    gen_sfx()
-    gen_mobs()
-    gen_ambient()
-    gen_music()
-    with open(os.path.join(OUT, "manifest.json"), "w") as f:
+    import sys
+    GENERATORS = {"materials": gen_materials, "sfx": gen_sfx, "mobs": gen_mobs,
+                  "ambient": gen_ambient, "music": gen_music, "weather": gen_weather}
+    manifest_path = os.path.join(OUT, "manifest.json")
+    if "--only" in sys.argv:
+        # regenerate some groups only and keep the rest of the manifest
+        with open(manifest_path) as f:
+            manifest.update(json.load(f))
+        for group in sys.argv[sys.argv.index("--only") + 1].split(","):
+            GENERATORS[group]()
+    else:
+        for gen in GENERATORS.values():
+            gen()
+    with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)
     total = sum(len(v) for v in manifest.values())
     print("generated", total, "audio files")

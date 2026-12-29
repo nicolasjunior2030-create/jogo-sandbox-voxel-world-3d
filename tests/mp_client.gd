@@ -100,6 +100,8 @@ func _run() -> int:
 	check(await wait_until(func(): return s.entities.entities.any(func(e): return e is Mob and e.type_name == "cow" and e.puppet), 10.0), "host entity replicated (cow puppet)")
 	check(await wait_until(func(): return chat.has("<Anfitriao> ola do host"), 10.0), "host chat received")
 	check(await wait_until(func(): return p.health < 20.0, 10.0), "damage from host applied (hp %.1f)" % p.health)
+	check(await wait_until(func(): return s.weather.kind == Weather.THUNDER, 5.0), "host's thunderstorm received")
+	check(await wait_until(func(): return s.weather.strikes > 0, 5.0), "host's lightning strike seen by the client")
 	# illegal far break request
 	check(await wait_until(func(): return FileAccess.file_exists(sync_file("host_far")), 30.0), "host asked for the reach test")
 	var f := FileAccess.open(sync_file("host_far"), FileAccess.READ)

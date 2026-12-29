@@ -15,6 +15,7 @@ var meta: Dictionary = {}
 var kind := "single"            # single | host | client
 var world: World
 var sky: SkyManager
+var weather: Weather
 var entities: EntityManager
 var player: Player
 var ui: Node
@@ -23,7 +24,7 @@ var difficulty := "normal"
 var progress := Progress.new()
 var remote_players: Dictionary = {}       # peer_id -> RemotePlayer
 var stored_mobs: Dictionary = {}          # dim -> {"x_z": [entity data]}
-var rules := {"keep_inventory": false, "daylight_cycle": true, "mob_spawning": true, "pvp": true}
+var rules := {"keep_inventory": false, "daylight_cycle": true, "weather_cycle": true, "mob_spawning": true, "pvp": true}
 var loading := true
 var traveling := false
 var active_boss: Node = null
@@ -60,6 +61,11 @@ func _ready() -> void:
 	sky.time_of_day = float(meta.get("time", 0.05))
 	sky.day_count = int(meta.get("day", 0))
 	sky.day_phase_changed.connect(_on_day_phase)
+	weather = Weather.new()
+	weather.name = "Weather"
+	weather.session = self
+	add_child(weather)
+	weather.load_state(meta.get("weather", {}))
 
 	world = World.new()
 	world.name = "World"
@@ -250,6 +256,8 @@ func _process(delta: float) -> void:
 		_update_loading(dt)
 		return
 	sky.paused = not bool(rules.get("daylight_cycle", true)) or kind == "client"
+	if is_server():
+		weather.tick_server(dt)
 	_ticker_t += dt
 	if _ticker_t >= 0.25 and is_server():
 		_tick_block_entities(_ticker_t)
@@ -1438,6 +1446,7 @@ func save_game() -> bool:
 	_save_spawned_uids()
 	meta["time"] = sky.time_of_day
 	meta["day"] = sky.day_count
+	meta["weather"] = weather.save_state()
 	meta["dimension"] = world.dimension
 	meta["difficulty"] = difficulty
 	meta["rules"] = rules
@@ -1477,7 +1486,7 @@ func run_command(text: String, sender: String = "") -> String:
 	var is_admin := sender == "" or sender == player.player_name
 	match cmd:
 		"/help", "/ajuda":
-			return "Comandos: /tempo dia|noite, /modo sobrevivencia|criativo|aventura, /tp x y z, /dar item [n], /semente, /dificuldade d, /regra nome on|off, /salvar, /spawn tipo"
+			return "Comandos: /tempo dia|noite, /clima limpo|chuva|tempestade, /modo sobrevivencia|criativo|aventura, /tp x y z, /dar item [n], /semente, /dificuldade d, /regra nome on|off, /salvar, /spawn tipo"
 		"/semente", "/seed":
 			return "Semente do mundo: %d" % int(meta.get("seed", 0))
 	if not is_admin:
@@ -1487,6 +1496,13 @@ func run_command(text: String, sender: String = "") -> String:
 			var v := parts[1] if parts.size() > 1 else "dia"
 			sky.time_of_day = {"dia": 0.05, "day": 0.05, "meiodia": 0.25, "tarde": 0.42, "noite": 0.55, "night": 0.55, "meianoite": 0.75}.get(v, 0.05)
 			return "Hora alterada."
+		"/clima", "/weather":
+			var wk: int = {"limpo": Weather.CLEAR, "clear": Weather.CLEAR, "sol": Weather.CLEAR, "chuva": Weather.RAIN, "rain": Weather.RAIN,
+				"neve": Weather.RAIN, "tempestade": Weather.THUNDER, "thunder": Weather.THUNDER}.get(parts[1] if parts.size() > 1 else "", -1)
+			if wk < 0:
+				return "Clima atual: %s. Use /clima limpo|chuva|tempestade [segundos]" % weather.name_of()
+			weather.set_kind(wk, float(parts[2]) if parts.size() > 2 else (900.0 if wk == Weather.CLEAR else 300.0))
+			return "Clima: " + weather.name_of()
 		"/modo", "/gamemode":
 			var m := parts[1] if parts.size() > 1 else "survival"
 			var mm: String = {"sobrevivencia": "survival", "survival": "survival", "criativo": "creative", "creative": "creative",

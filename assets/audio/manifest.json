@@ -16,6 +16,14 @@
    "loop": true,
    "path": "res://assets/audio/ambient/amb_night.ogg"
   },
+  "amb_rain": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_rain.ogg"
+  },
+  "amb_snow": {
+   "loop": true,
+   "path": "res://assets/audio/ambient/amb_snow.ogg"
+  },
   "amb_underwater": {
    "loop": true,
    "path": "res://assets/audio/ambient/amb_underwater.ogg"
@@ -479,6 +487,14 @@
   "thunder": {
    "loop": false,
    "path": "res://assets/audio/sfx/thunder.ogg"
+  },
+  "thunder_far": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/thunder_far.ogg"
+  },
+  "thunder_near": {
+   "loop": false,
+   "path": "res://assets/audio/sfx/thunder_near.ogg"
   },
   "toast": {
    "loop": false,

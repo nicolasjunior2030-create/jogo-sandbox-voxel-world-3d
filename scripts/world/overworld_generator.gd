@@ -56,6 +56,14 @@ func biome_name(id: int) -> String:
 	return BIOME_NAMES[id] if id >= 0 and id < BIOME_NAMES.size() else "?"
 
 
+func precipitation(biome: int, y: int) -> int:
+	if biome == DESERT:
+		return PRECIP_NONE
+	if biome == SNOWY or biome == PEAKS or biome == FROZEN_OCEAN or y > SEA + 52:
+		return PRECIP_SNOW
+	return PRECIP_RAIN
+
+
 ## Returns [height:int, biome:int, tint:float, mountain_weight:float]
 func column(x: int, z: int) -> Array:
 	var c := n_cont.get_noise_2d(x, z) * 1.4

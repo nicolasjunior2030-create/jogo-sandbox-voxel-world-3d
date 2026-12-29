@@ -14,6 +14,9 @@ var dimension := Voxel.DIM_OVERWORLD
 var profile: Dictionary = {}
 var daylight := 1.0
 var underwater := 0            # 0 none, 1 water, 2 lava
+var weather := 0.0             # 0..1 overcast amount (set by Weather)
+var storm := 0.0               # 0..1 extra thunderstorm darkness
+var flash := 0.0               # 0..1 lightning flash
 
 var env: Environment
 var world_env: WorldEnvironment
@@ -141,11 +144,26 @@ func _update(_delta: float) -> void:
 		sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3(0, 0, 1) if absf(sun_dir.y) > 0.99 else Vector3.UP)
 		sun.light_energy = clampf(sun_dir.y * 2.0, 0.0, 1.0)
 		var night := clampf((0.62 - daylight) / 0.18, 0.0, 1.0)
-		sky_mat.set_shader_parameter("star_amount", night)
-		var sunset := clampf(1.0 - absf(sun_dir.y) * 5.0, 0.0, 1.0)
+		sky_mat.set_shader_parameter("star_amount", night * (1.0 - weather))
+		var sunset := clampf(1.0 - absf(sun_dir.y) * 5.0, 0.0, 1.0) * (1.0 - weather * 0.8)
 		sky_mat.set_shader_parameter("sunset_amount", sunset)
 		sky_light = Color(1.0, 1.0, 1.0).lerp(Color(1.0, 0.75, 0.6), sunset * 0.6).lerp(Color(0.55, 0.6, 0.9), night * 0.8)
 		var cc := Color(1, 1, 1).lerp(Color(1.0, 0.7, 0.55), sunset * 0.7).lerp(Color(0.12, 0.13, 0.2), night)
+		if weather > 0.0 or flash > 0.0:
+			# overcast: grey sky and clouds, less light and stars hidden; lightning lights it all up
+			var grey := Color(0.46, 0.49, 0.54) * clampf(daylight, 0.1, 1.0) * (1.0 - 0.35 * storm)
+			zen = zen.lerp(grey, weather * 0.85)
+			hor = hor.lerp(grey * 1.12, weather * 0.8)
+			cc = cc.lerp(cc * Color(0.5, 0.52, 0.56), weather)
+			daylight *= 1.0 - weather * (0.3 + 0.25 * storm)
+			sun.light_energy *= 1.0 - weather * 0.85
+			sky_light = sky_light.lerp(Color(0.8, 0.84, 0.9), weather * 0.6)
+			if flash > 0.0:
+				daylight = lerpf(daylight, 1.0, flash * 0.8)
+				zen = zen.lerp(Color(0.78, 0.82, 0.95), flash * 0.6)
+				hor = hor.lerp(Color(0.85, 0.88, 1.0), flash * 0.6)
+		cloud_mat.set_shader_parameter("coverage", lerpf(0.55, 0.85, weather))
+		sky_mat.set_shader_parameter("cloud_amount", lerpf(0.5, 0.95, weather))
 		cloud_mat.set_shader_parameter("cloud_color", cc)
 		sky_mat.set_shader_parameter("cloud_color", cc)
 		var phase := "night" if night > 0.5 else ("dusk" if sunset > 0.5 and time_of_day > 0.3 else ("dawn" if sunset > 0.5 else "day"))
@@ -165,6 +183,8 @@ func _update(_delta: float) -> void:
 	var fog_col: Color = profile.get("fog_color", hor) if dimension != Voxel.DIM_OVERWORLD else hor
 	# depth fog: ends just before the render distance edge
 	var fog_end := _fog_base * 0.92 / float(profile.get("fog_density", 1.0))
+	if dimension == Voxel.DIM_OVERWORLD:
+		fog_end *= 1.0 - weather * 0.35
 	var fog_begin := fog_end * 0.45
 	if underwater == 1:
 		fog_col = Color(0.08, 0.2, 0.45)

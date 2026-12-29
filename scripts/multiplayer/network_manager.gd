@@ -259,7 +259,7 @@ func _server_process(delta: float) -> void:
 	if _time_t >= 1.0:
 		_time_t = 0.0
 		for id in _ready_peers:
-			_rpc_time.rpc_id(id, session.sky.time_of_day, session.sky.day_count)
+			_rpc_time.rpc_id(id, session.sky.time_of_day, session.sky.day_count, session.weather.kind)
 	_sound_t += delta
 	if _sound_t >= 0.1:
 		_sound_t = 0.0
@@ -571,7 +571,7 @@ func _handle_hello(id: int, pname: String, version: int) -> void:
 	var info := {
 		"meta": {"name": m.get("name", "Mundo"), "seed": m.get("seed", 0), "gen": m.get("gen", {}), "mode": m.get("mode", "survival"),
 			"difficulty": session.difficulty, "rules": session.rules, "spawn": m.get("spawn", []), "time": session.sky.time_of_day,
-			"day": session.sky.day_count, "dimension": session.world.dimension, "id": ""},
+			"day": session.sky.day_count, "weather": session.weather.save_state(), "dimension": session.world.dimension, "id": ""},
 		"player": _player_record(pname),
 		"host": session.player.player_name,
 	}
@@ -712,10 +712,24 @@ func _rpc_container(p: Vector3i, be: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _rpc_time(t: float, day: int) -> void:
+func _rpc_time(t: float, day: int, weather_kind: int) -> void:
 	if session:
 		session.sky.time_of_day = t
 		session.sky.day_count = day
+		session.weather.apply_remote(weather_kind)
+
+
+## Host: a lightning strike everyone should see and hear.
+func broadcast_lightning(pos: Vector3) -> void:
+	if active and is_host:
+		for id in _ready_peers:
+			_rpc_lightning.rpc_id(id, pos)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _rpc_lightning(pos: Vector3) -> void:
+	if session and session.weather:
+		session.weather.strike(pos)
 
 
 @rpc("authority", "call_remote", "unreliable")

@@ -49,6 +49,17 @@ func biome_name(_id: int) -> String:
 	return ""
 
 
+## What falls from the sky in bad weather over a biome at height y:
+## PRECIP_NONE, PRECIP_RAIN or PRECIP_SNOW. Dimensions without weather return none.
+const PRECIP_NONE := 0
+const PRECIP_RAIN := 1
+const PRECIP_SNOW := 2
+
+
+func precipitation(_biome: int, _y: int) -> int:
+	return PRECIP_NONE
+
+
 ## Optional sky / fog settings of the dimension.
 func environment_profile() -> Dictionary:
 	return {}

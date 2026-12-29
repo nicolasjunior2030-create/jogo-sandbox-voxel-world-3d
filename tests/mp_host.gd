@@ -73,6 +73,10 @@ func run(t: SceneTree) -> int:
 	cow.frozen_ai = true
 	Net.send_chat("ola do host")
 	rp.damage(3.0, "test")
+	s.weather.set_kind(Weather.THUNDER, 300.0)
+	var bolt := spawn + Vector3(10, 0, 0)
+	s.weather.strike(bolt)
+	Net.broadcast_lightning(bolt)
 	FileAccess.open(sync_dir() + "/host_acted", FileAccess.WRITE).store_string("ok")
 	# actions requested by the client must be validated and applied here
 	check(await wait_until(func(): return FileAccess.file_exists(sync_dir() + "/client_acted"), 60.0), "client acted")
