@@ -7,7 +7,10 @@ extends Control
 ##   trade                -> villager offers
 ## and the player's armour, storage and hotbar on the right.
 ## Tap = pick up / drop the whole stack, long press or right click = split /
-## place one, double tap or shift-click = quick move.
+## place one, double tap or shift-click = quick move. Dragging a stack onto
+## another slot moves it there (swapping with a different item); released
+## anywhere else it goes back, and on "Descartar" it is thrown away. In the
+## creative palette, dragging up/down scrolls and sideways takes the item.
 
 var session: Node
 var mode := "inventory"
@@ -33,6 +36,11 @@ var _only_available := false
 var _search := ""
 var _furnace_bars: Array = []
 var _status: Label
+var _discard_btn: Button
+var _trash: ItemSlot
+var _drag_active := false
+var _cursor_from: Array = []   # where the carried item came from: [container id, index] or ["palette", 0]
+var _hover_slot: ItemSlot
 
 const CATEGORIES := ["Todos", "Blocos", "Ferramentas", "Combate", "Comida", "Diversos"]
 
@@ -90,7 +98,8 @@ func _build_player_area() -> void:
 	info.add_child(UITheme.label("Armadura", 18, UITheme.C_TEXT_DIM))
 	var drop := UITheme.button("Descartar item do cursor", _drop_cursor, 0, 44)
 	info.add_child(drop)
-	var hint := UITheme.label("Toque: pegar/colocar • Segurar: dividir/um\nToque duplo: mover rápido", 14, UITheme.C_TEXT_DIM)
+	_discard_btn = drop
+	var hint := UITheme.label("Arrastar: mover/trocar • Toque: pegar/colocar\nSegurar: dividir/um • Toque duplo: mover rápido", 14, UITheme.C_TEXT_DIM)
 	info.add_child(hint)
 	_right.add_child(UITheme.label("Mochila", 18, UITheme.C_TEXT_DIM))
 	var grid := GridContainer.new()
@@ -119,6 +128,8 @@ func _make_slot(cid: String, idx: int, sz: float) -> ItemSlot:
 	s.index = idx
 	s.activated.connect(_on_slot)
 	s.quick.connect(_on_quick)
+	s.drag_started.connect(_on_drag_start)
+	s.drag_ended.connect(_on_drag_end)
 	return s
 
 
@@ -129,6 +140,8 @@ func open(m: String, data: Dictionary = {}) -> void:
 	container_pos = data.get("pos", Vector3i.ZERO)
 	trade_info = data.get("trade", {})
 	cursor = null
+	_cursor_from = []
+	_drag_active = false
 	_selected_recipe = {}
 	visible = true
 	_build_left()
@@ -144,6 +157,8 @@ func close() -> void:
 			d["n"] = left
 			session.player_drop_stack(d)
 		cursor = null
+	_drag_active = false
+	_set_hover(null)
 	if mode == "chest":
 		Audio.play("chest_close", Vector3(container_pos) + Vector3(0.5, 0.5, 0.5))
 	visible = false
@@ -156,6 +171,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventScreenDrag:
 		_cursor_pos = event.position
 		_cursor_icon.position = _cursor_pos - Vector2(27, 27)
+		if _drag_active:
+			_set_hover(_slot_at(_cursor_pos))
 	elif event is InputEventScreenTouch and event.pressed:
 		_cursor_pos = event.position
 		_cursor_icon.position = _cursor_pos - Vector2(27, 27)
@@ -253,6 +270,7 @@ func _build_recipes(station: String) -> void:
 	for r in avail + other:
 		var s := ItemSlot.new(54)
 		s.set_stack({"id": r["result"], "n": int(r["count"])})
+		s.drag_kind = "scroll"
 		s.highlight = Crafting.can_craft(r, inv)
 		s.modulate = Color(1, 1, 1, 1) if s.highlight else Color(0.55, 0.55, 0.6, 1)
 		s.activated.connect(func(_sl, _alt): _select_recipe(r))
@@ -366,6 +384,8 @@ func _build_creative() -> void:
 	top.add_child(le)
 	var trash := _make_slot("trash", 0, 52)
 	trash.placeholder = "lava_bucket"
+	trash.drag_kind = ""
+	_trash = trash
 	top.add_child(trash)
 	top.add_child(UITheme.label("Lixeira", 16, UITheme.C_TEXT_DIM))
 	var scroll := ScrollContainer.new()
@@ -389,10 +409,19 @@ func _fill_creative() -> void:
 			continue
 		var s := ItemSlot.new(54)
 		s.set_stack({"id": id, "n": 1})
+		s.drag_kind = "both"
 		s.activated.connect(func(_sl, alt):
 			cursor = {"id": id, "n": 1 if alt else Registry.max_stack(id)}
+			_cursor_from = ["palette", 0]
 			Audio.play_ui("click")
 			refresh())
+		s.drag_started.connect(func(_sl):
+			if cursor == null:
+				cursor = {"id": id, "n": Registry.max_stack(id)}
+				_cursor_from = ["palette", 0]
+				Audio.play_ui("click")
+			_begin_drag())
+		s.drag_ended.connect(_on_drag_end)
 		s.quick.connect(func(_sl):
 			session.player.inventory.add_item(id, Registry.max_stack(id))
 			refresh())
@@ -597,6 +626,7 @@ func _on_slot(slot: ItemSlot, alt: bool) -> void:
 			return
 		if cursor == null:
 			cursor = s
+			_cursor_from = [cid, i]
 			_set_slot(cid, i, null)
 		elif Inventory.can_stack(cursor, s) and int(cursor["n"]) + int(s["n"]) <= Registry.max_stack(s["id"]):
 			cursor["n"] = int(cursor["n"]) + int(s["n"])
@@ -609,6 +639,7 @@ func _on_slot(slot: ItemSlot, alt: bool) -> void:
 	if cursor == null:
 		if s == null:
 			return
+		_cursor_from = [cid, i]
 		if alt:
 			var n := ceili(int(s["n"]) / 2.0)
 			cursor = s.duplicate()
@@ -701,6 +732,106 @@ func _on_quick(slot: ItemSlot) -> void:
 	refresh()
 
 
+# ------------------------------------------------------------------ drag and drop
+func _on_drag_start(slot: ItemSlot) -> void:
+	if cursor == null:
+		_on_slot(slot, false)   # take the whole stack, as a tap would
+	if cursor != null:
+		_begin_drag()
+
+
+func _begin_drag() -> void:
+	_drag_active = true
+	refresh()
+
+
+func _on_drag_end(_from: ItemSlot, at: Vector2) -> void:
+	if not _drag_active:
+		return
+	_drag_active = false
+	_set_hover(null)
+	_cursor_pos = at
+	if cursor != null:
+		var target := _slot_at(at)
+		if target != null and not _is_origin(target):
+			_on_slot(target, false)
+			_return_cursor()   # what was in the target (a swap) or did not fit
+		elif target == null and _discard_btn.is_visible_in_tree() and _hit(_discard_btn, at):
+			_drop_cursor()
+		else:
+			_return_cursor()
+	refresh()
+
+
+func _is_origin(slot: ItemSlot) -> bool:
+	return _cursor_from.size() == 2 and _cursor_from[0] == slot.container_id and int(_cursor_from[1]) == slot.index
+
+
+## Puts the carried item back where it came from, or anywhere in the
+## inventory; whatever does not fit stays on the cursor.
+func _return_cursor() -> void:
+	if cursor == null:
+		_cursor_from = []
+		return
+	if _cursor_from.size() == 2:
+		var cid: String = _cursor_from[0]
+		var i: int = _cursor_from[1]
+		if cid == "palette":
+			cursor = null
+		elif _accepts(cid, i, cursor):
+			var s = _get_slot(cid, i)
+			if s == null:
+				_set_slot(cid, i, cursor)
+				cursor = null
+			elif Inventory.can_stack(s, cursor):
+				s = s.duplicate()
+				var mv := mini(Registry.max_stack(s["id"]) - int(s["n"]), int(cursor["n"]))
+				s["n"] = int(s["n"]) + mv
+				cursor["n"] = int(cursor["n"]) - mv
+				_set_slot(cid, i, s)
+				if int(cursor["n"]) <= 0:
+					cursor = null
+			_commit(cid)
+	if cursor != null:
+		var inv: Inventory = session.player.inventory
+		var left := inv.add_stack(cursor)
+		cursor = null if left <= 0 else _with_n(cursor, left)
+		inv.changed.emit()
+	if cursor == null:
+		_cursor_from = []
+
+
+## The container slot under a point of the screen, if any.
+func _slot_at(at: Vector2) -> ItemSlot:
+	var all: Array = []
+	all.append_array(_inv_slots)
+	all.append_array(_armor_slots)
+	all.append_array(_ctx_slots)
+	if is_instance_valid(_trash):
+		all.append(_trash)
+	for s in all:
+		if s != null and is_instance_valid(s) and s.is_visible_in_tree() and _hit(s, at):
+			return s
+	return null
+
+
+func _hit(c: Control, at: Vector2) -> bool:
+	var local := c.get_global_transform_with_canvas().affine_inverse() * at
+	return Rect2(Vector2.ZERO, c.size).has_point(local)
+
+
+func _set_hover(s: ItemSlot) -> void:
+	if s == _hover_slot:
+		return
+	if is_instance_valid(_hover_slot):
+		_hover_slot.hover = false
+		_hover_slot.queue_redraw()
+	_hover_slot = s
+	if s != null:
+		s.hover = true
+		s.queue_redraw()
+
+
 func _with_n(s: Dictionary, n: int) -> Dictionary:
 	var d := s.duplicate()
 	d["n"] = n
@@ -773,6 +904,7 @@ func _drop_cursor() -> void:
 		return
 	session.player_drop_stack(cursor)
 	cursor = null
+	_cursor_from = []
 	refresh()
 
 

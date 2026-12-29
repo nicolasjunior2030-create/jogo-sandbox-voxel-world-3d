@@ -90,6 +90,33 @@ func run(t: SceneTree) -> int:
 	s.ui.open_inventory()
 	await wait(0.3)
 	await shot("inventory")
+	# mid-drag: the torches follow the pointer, the slot under it lights up
+	var scr: InventoryScreen = s.ui.inventory
+	var src: Control = scr._inv_slots[2]
+	var dst: Control = scr._inv_slots[22]
+	var a: Vector2 = src.get_global_transform_with_canvas() * (src.size / 2.0)
+	var b: Vector2 = dst.get_global_transform_with_canvas() * (dst.size / 2.0) + Vector2(6, 4)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = a
+	ev.global_position = a
+	tree.root.push_input(ev, true)
+	for k in range(1, 9):
+		var mm := InputEventMouseMotion.new()
+		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+		mm.position = a.lerp(b, k / 8.0)
+		mm.global_position = mm.position
+		tree.root.push_input(mm, true)
+		await tree.process_frame
+	await wait(0.2)
+	await shot("inventory_drag")
+	var up := ev.duplicate()
+	up.pressed = false
+	up.position = b
+	up.global_position = b
+	tree.root.push_input(up, true)
+	await wait(0.1)
 	s.ui.close_all()
 	s.ui.open_block_ui({"ui": "crafting", "pos": Vector3i.ZERO, "data": {}})
 	await wait(0.3)
