@@ -59,7 +59,7 @@ func _build_panorama() -> void:
 	sky.time_of_day = 0.08
 	world = World.new()
 	world.save_enabled = false
-	world.render_distance = 4 if OS.has_feature("mobile") else 5
+	world.render_distance = 3 if OS.has_feature("web") else (4 if OS.has_feature("mobile") else 5)
 	add_child(world)
 	world.setup(Voxel.DIM_OVERWORLD, PANORAMA_SEED, {})
 	sky.set_dimension(Voxel.DIM_OVERWORLD, world.generator.environment_profile())
@@ -210,15 +210,21 @@ func _build_main() -> void:
 	s.add_child(v)
 	var worlds := SaveManager.list_worlds()
 	var play_txt := "Jogar" if worlds.is_empty() else "Continuar: %s" % str(worlds[0].get("name", ""))
+	var web := OS.has_feature("web")
+	var mp_action: Callable = func(): _show("multiplayer")
+	if web:
+		mp_action = _web_multiplayer_notice
 	var entries := [
 		[play_txt, _on_play],
 		["Criar mundo", func(): _show("create")],
 		["Selecionar mundo", func(): _show("worlds")],
-		["Multiplayer", func(): _show("multiplayer")],
+		["Multiplayer", mp_action],
 		["Configurações", func(): _show("settings")],
 		["Créditos", func(): _show("credits")],
-		["Sair", _on_quit],
 	]
+	# A page cannot close the browser tab, so "Sair" exists only outside the web build.
+	if not web:
+		entries.append(["Sair", _on_quit])
 	var i := 0
 	for e in entries:
 		var b := UITheme.button(e[0], e[1], 440, 52)
@@ -250,6 +256,10 @@ func _launch(id: String) -> void:
 func _on_quit() -> void:
 	Net.leave()
 	get_tree().quit()
+
+
+func _web_multiplayer_notice() -> void:
+	_message("Multiplayer", "O navegador não permite as conexões de rede (UDP) que o multiplayer usa.\nPara jogar com amigos, instale a versão Android ou a versão para computador.")
 
 
 # ------------------------------------------------------------------ create world

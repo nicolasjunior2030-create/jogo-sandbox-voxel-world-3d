@@ -113,7 +113,7 @@ func _build_pause() -> void:
 		v.add_child(UITheme.button("Salvar agora", func():
 			if session.save_game():
 				hud.toast("Mundo salvo!")))
-	if session.kind == "single":
+	if session.kind == "single" and not OS.has_feature("web"):
 		v.add_child(UITheme.button("Abrir para multiplayer (LAN/Internet)", func():
 			var err := Net.open_to_lan()
 			hud.toast("Servidor aberto na porta %d" % Net.DEFAULT_PORT if err == OK else "Falha ao abrir servidor")

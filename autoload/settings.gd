@@ -55,7 +55,8 @@ func _ready() -> void:
 	load_settings()
 	if str(data["player_name"]) == "":
 		data["player_name"] = "Jogador%d" % (randi() % 9000 + 1000)
-	if OS.has_feature("mobile") and not FileAccess.file_exists(PATH):
+	var web_mobile := OS.has_feature("web_android") or OS.has_feature("web_ios")
+	if (OS.has_feature("mobile") or web_mobile) and not FileAccess.file_exists(PATH):
 		apply_preset("low")
 	_setup_input()
 	_setup_audio_buses()

@@ -48,6 +48,10 @@ func _ready() -> void:
 	_sections_root.name = "Sections"
 	add_child(_sections_root)
 	max_tasks = clampi(OS.get_processor_count() - 1, 1, 4)
+	if OS.has_feature("web"):
+		# The web build has no worker threads: each task runs inline on the main
+		# thread, so keep it to one chunk job per frame.
+		max_tasks = 1
 	_rng.randomize()
 
 

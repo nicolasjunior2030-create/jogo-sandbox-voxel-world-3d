@@ -75,6 +75,8 @@ func _set_status(t: String) -> void:
 
 # ================================================================== lifecycle
 func host(p: int = DEFAULT_PORT) -> Error:
+	if OS.has_feature("web"):
+		return ERR_UNAVAILABLE  # browsers have no UDP sockets for ENet
 	leave()
 	peer = ENetMultiplayerPeer.new()
 	var err := peer.create_server(p, MAX_CLIENTS)
@@ -106,6 +108,8 @@ func open_to_lan() -> Error:
 
 
 func join(address: String, p: int, player_name: String) -> Error:
+	if OS.has_feature("web"):
+		return ERR_UNAVAILABLE  # browsers have no UDP sockets for ENet
 	leave()
 	peer = ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, p)
