@@ -227,7 +227,9 @@ func _process(delta: float) -> void:
 		_saving.visible = _saving_t > 0.0
 	_fps.visible = bool(Settings.get_v("show_fps", false)) or debug_visible
 	_fps.text = "%d FPS" % Engine.get_frames_per_second()
-	if p.mode == "adventure" or session.meta.get("show_objectives", false):
+	# Settings "show_objectives"; the world flag (adventure) forces it on
+	var objectives: bool = bool(Settings.get_v("show_objectives", true)) and p.mode != "creative" and p.mode != "spectator"
+	if objectives or (p.mode == "adventure" and bool(session.meta.get("show_objectives", false))):
 		var g: Array = session.progress.current_objective()
 		_objective.text = ("Objetivo: %s — %s" % [g[1], g[2]]) if g.size() > 0 else "Todos os objetivos concluídos!"
 	else:

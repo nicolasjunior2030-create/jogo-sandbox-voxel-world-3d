@@ -18,6 +18,10 @@ const AO_CURVE := [0.42, 0.62, 0.8, 1.0]
 const FACING_TO_FACE := [4, 0, 5, 1]
 
 static var _init_done := false
+## Settings "fancy_leaves" off: leaves are meshed as opaque cubes and faces
+## between neighbouring leaves are culled (fewer triangles, no alpha test).
+static var fast_leaves := false
+static var _leaf := PackedByteArray()
 static var OFF := PackedInt32Array()          # padded neighbour offsets per face
 static var CORNERS: Array = []                # [face][4] Vector3 corners (0/1)
 static var AO_OFF := PackedInt32Array()       # face*12 + k*3 + (s1, s2, c) offsets relative to the air cell
@@ -52,6 +56,11 @@ static func _static_init_tables() -> void:
 			AO_OFF[f * 12 + k * 3 + 0] = s1
 			AO_OFF[f * 12 + k * 3 + 1] = s2
 			AO_OFF[f * 12 + k * 3 + 2] = s1 + s2
+	var lf := PackedByteArray()
+	lf.resize(Registry.render_type.size())
+	for i in lf.size():
+		lf[i] = 1 if str(Registry.block(i).get("name", "")).ends_with("_leaves") else 0
+	_leaf = lf
 	_init_done = true
 
 
@@ -139,6 +148,8 @@ static func build_section(snap: Dictionary, sy: int, hm: PackedInt32Array) -> Ar
 	var EM := Registry.emission
 	var LIQ := Registry.liquid
 	var off := OFF
+	var LEAF := _leaf
+	var fast := fast_leaves
 	for ly in 16:
 		var y := y0 + ly
 		for lz in 16:
@@ -150,7 +161,8 @@ static func build_section(snap: Dictionary, sy: int, hm: PackedInt32Array) -> Ar
 					continue
 				var rt := RT[b]
 				if rt == Registry.RT_CUBE or rt == Registry.RT_CUTOUT or rt == Registry.RT_TRANSLUCENT:
-					var surf: Array = surfs[SURF_OPAQUE if rt == Registry.RT_CUBE else (SURF_CUTOUT if rt == Registry.RT_CUTOUT else SURF_TRANS)]
+					var leafy := fast and LEAF[b] != 0
+					var surf: Array = surfs[SURF_OPAQUE if (rt == Registry.RT_CUBE or leafy) else (SURF_CUTOUT if rt == Registry.RT_CUTOUT else SURF_TRANS)]
 					var front_face := -1
 					if FRONT[b] >= 0:
 						front_face = FACING_TO_FACE[int(meta.get((y << 8) | (lz << 4) | lx, 0)) & 3]
@@ -161,6 +173,8 @@ static func build_section(snap: Dictionary, sy: int, hm: PackedInt32Array) -> Ar
 						if OPQ[n] != 0:
 							continue
 						if n == b and CULL[b] != 0:
+							continue
+						if leafy and LEAF[n] != 0:
 							continue
 						var layer := FT[b * 6 + f]
 						if f == front_face:

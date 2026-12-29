@@ -25,6 +25,7 @@ func _ready() -> void:
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
 	_refresh_mesh()
+	enable_shadow(0.45)
 
 
 func _refresh_mesh() -> void:

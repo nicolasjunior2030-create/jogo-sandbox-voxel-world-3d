@@ -32,9 +32,9 @@ const KEYS := [
 	[0.25, Color(0.28, 0.52, 0.98), Color(0.68, 0.82, 1.0), 1.0],
 	[0.44, Color(0.32, 0.52, 0.92), Color(0.75, 0.80, 0.95), 1.0],
 	[0.50, Color(0.30, 0.35, 0.65), Color(0.98, 0.55, 0.30), 0.7],
-	[0.56, Color(0.05, 0.06, 0.16), Color(0.15, 0.13, 0.25), 0.34],
-	[0.75, Color(0.01, 0.015, 0.05), Color(0.04, 0.05, 0.10), 0.3],
-	[0.94, Color(0.05, 0.06, 0.16), Color(0.18, 0.15, 0.28), 0.34],
+	[0.56, Color(0.05, 0.06, 0.16), Color(0.15, 0.13, 0.25), 0.44],
+	[0.75, Color(0.01, 0.015, 0.05), Color(0.04, 0.05, 0.10), 0.42],
+	[0.94, Color(0.05, 0.06, 0.16), Color(0.18, 0.15, 0.28), 0.44],
 	[1.00, Color(0.38, 0.52, 0.85), Color(0.98, 0.62, 0.38), 0.75],
 ]
 
@@ -140,7 +140,7 @@ func _update(_delta: float) -> void:
 		sky_mat.set_shader_parameter("sun_dir", sun_dir)
 		sun.look_at_from_position(Vector3.ZERO, -sun_dir, Vector3(0, 0, 1) if absf(sun_dir.y) > 0.99 else Vector3.UP)
 		sun.light_energy = clampf(sun_dir.y * 2.0, 0.0, 1.0)
-		var night := clampf((0.6 - daylight) / 0.35, 0.0, 1.0)
+		var night := clampf((0.62 - daylight) / 0.18, 0.0, 1.0)
 		sky_mat.set_shader_parameter("star_amount", night)
 		var sunset := clampf(1.0 - absf(sun_dir.y) * 5.0, 0.0, 1.0)
 		sky_mat.set_shader_parameter("sunset_amount", sunset)

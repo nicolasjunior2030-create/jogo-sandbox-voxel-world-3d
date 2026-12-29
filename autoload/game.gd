@@ -17,6 +17,8 @@ var menu_message := ""                 # shown by the main menu after returning
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	# Android Back opens the pause menu / goes back instead of closing the app
+	get_tree().quit_on_go_back = false
 	get_tree().root.close_requested.connect(_on_close)
 
 

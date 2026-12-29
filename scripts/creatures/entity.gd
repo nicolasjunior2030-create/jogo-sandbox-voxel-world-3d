@@ -33,6 +33,13 @@ var yaw := 0.0
 var persistent := false
 var _light_timer := 0.0
 var _env_timer := 0.0
+var _shadow: MeshInstance3D
+var _shadow_size := 0.0
+
+## Settings "shadows": soft round shadow under entities (blocks use baked light).
+static var shadows_enabled := true
+static var _shadow_mesh: QuadMesh
+static var _shadow_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -94,6 +101,57 @@ func _update_visuals(dt: float) -> void:
 		var sky = manager.session.sky if manager and manager.session else null
 		var dl: float = sky.daylight if sky else 1.0
 		set_light(world.light_factor_at(center(), dl))
+	if _shadow_size > 0.0:
+		_update_shadow()
+
+
+## Adds a blob shadow of the given diameter (in blocks).
+func enable_shadow(diameter: float) -> void:
+	_shadow_size = diameter
+	if _shadow_mesh == null:
+		_shadow_mesh = QuadMesh.new()
+		_shadow_mesh.size = Vector2.ONE
+		_shadow_mesh.orientation = PlaneMesh.FACE_Y
+		_shadow_mat = ShaderMaterial.new()
+		_shadow_mat.shader = preload("res://shaders/blob_shadow.gdshader")
+	_shadow = MeshInstance3D.new()
+	_shadow.name = "Shadow"
+	_shadow.mesh = _shadow_mesh
+	_shadow.material_override = _shadow_mat
+	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadow.visible = false
+	add_child(_shadow)
+
+
+func _update_shadow() -> void:
+	if not shadows_enabled or world == null or dead:
+		_shadow.visible = false
+		return
+	# find the floor under the entity (up to 4 blocks down)
+	var x := floori(position.x)
+	var z := floori(position.z)
+	var y := floori(position.y + 0.05)
+	var top := -1000.0
+	for i in 5:
+		var b := world.get_block(x, y - i, z)
+		if b != 0 and Registry.solid[b] != 0:
+			var bx: Array = Registry.block_boxes[b]
+			var h := 1.0
+			if bx.size() > 0:
+				h = (bx[0] as AABB).end.y
+			top = float(y - i) + h
+			if top > position.y + 0.05:
+				top = -1000.0
+				continue
+			break
+	if top < -999.0:
+		_shadow.visible = false
+		return
+	var drop := position.y - top
+	var k := clampf(1.0 - drop / 4.0, 0.0, 1.0)
+	_shadow.visible = k > 0.05
+	_shadow.position = Vector3(0, top - position.y + 0.03, 0)
+	_shadow.scale = Vector3.ONE * _shadow_size * (0.5 + 0.5 * k)
 
 
 func _sample_environment() -> void:

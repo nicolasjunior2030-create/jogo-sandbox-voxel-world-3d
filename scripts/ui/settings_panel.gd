@@ -94,7 +94,7 @@ func _build() -> void:
 		c.add_child(UITheme.label("A posição dos botões pode ser editada durante o jogo (Pausa → Configurações).", 15, UITheme.C_TEXT_DIM))
 	var rb := UITheme.button("Restaurar posição padrão dos botões", func(): Settings.set_v("touch_layout", {}), 0, 50)
 	c.add_child(rb)
-	c.add_child(UITheme.label("Teclado: WASD mover • Espaço pular • Shift agachar • Ctrl correr • E inventário\nQ soltar • T chat • F3 depuração • F5 salvar • 1-9 barra rápida • Esc pausa", 15, UITheme.C_TEXT_DIM))
+	c.add_child(UITheme.label("Teclado: WASD mover • Espaço pular • Shift agachar • Ctrl correr • E inventário\nQ soltar • T chat • F2 captura de tela • F3 depuração • F5 salvar • Tab jogadores • 1-9 barra rápida • Esc pausa", 15, UITheme.C_TEXT_DIM))
 	# ---------------- audio
 	var a := _page("Áudio")
 	_slider(a, "Volume geral", "vol_master", 0.0, 1.0, 0.05)

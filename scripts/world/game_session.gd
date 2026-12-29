@@ -114,6 +114,11 @@ func _ready() -> void:
 func _apply_settings() -> void:
 	world.render_distance = int(Settings.get_v("render_distance", 6))
 	sky.day_length = float(Settings.get_v("day_length", 1200.0))
+	Entity.shadows_enabled = bool(Settings.get_v("shadows", true))
+	var fast := not bool(Settings.get_v("fancy_leaves", true))
+	if fast != Mesher.fast_leaves:
+		Mesher.fast_leaves = fast
+		world.remesh_all()
 
 
 func is_server() -> bool:

@@ -180,12 +180,25 @@ func _back_button(parent: Control, to := "main") -> Button:
 func _unhandled_input(event: InputEvent) -> void:
 	var back: bool = (event is InputEventKey and event.pressed and (event.keycode == KEY_ESCAPE or event.keycode == KEY_BACK))
 	if back:
-		if _dialog:
-			_dialog.queue_free()
-			_dialog = null
-		elif _current != "main":
-			_show("main")
+		back_pressed()
 		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		back_pressed()
+
+
+## Closes the dialog or returns to the main screen; on the main screen the
+## Android Back button asks before leaving the game.
+func back_pressed() -> void:
+	if _dialog:
+		_dialog.queue_free()
+		_dialog = null
+	elif _current != "main":
+		_show("main")
+	elif OS.has_feature("mobile"):
+		_confirm("Sair", "Deseja fechar o Voxel World 3D?", func(): get_tree().quit())
 
 
 # ------------------------------------------------------------------ main screen

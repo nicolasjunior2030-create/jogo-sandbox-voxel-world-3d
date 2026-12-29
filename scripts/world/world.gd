@@ -347,6 +347,13 @@ func _apply_mesh(ch: Chunk, res: Dictionary) -> void:
 	stats["meshes"] = _sections_root.get_child_count()
 
 
+## Rebuilds every loaded mesh (after a change of mesher options).
+func remesh_all() -> void:
+	for ch: Chunk in chunks.values():
+		if ch.generated:
+			ch.mesh_dirty = (1 << Voxel.SECTIONS) - 1
+
+
 func unload_chunk(k: Vector2i) -> void:
 	var ch: Chunk = chunks.get(k)
 	if ch == null:

@@ -147,6 +147,7 @@ func _ready() -> void:
 	_last_pos = position
 	_progress_pos = position
 	_build_model()
+	enable_shadow(half_width * 3.2 * (0.55 if baby else 1.0))
 
 
 func _build_model() -> void:

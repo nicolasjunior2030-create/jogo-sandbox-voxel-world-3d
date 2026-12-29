@@ -207,7 +207,7 @@ func _setup_input() -> void:
 	_key("debug", [KEY_F3])
 	_key("player_list", [KEY_TAB])
 	_key("screenshot", [KEY_F2])
-	_key("toggle_view", [KEY_F5])
+	_key("quicksave", [KEY_F5])
 	_mouse("attack", MOUSE_BUTTON_LEFT)
 	_mouse("use", MOUSE_BUTTON_RIGHT)
 	_mouse("pick_block", MOUSE_BUTTON_MIDDLE)

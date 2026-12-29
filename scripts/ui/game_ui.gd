@@ -197,8 +197,14 @@ func _build_chat() -> void:
 	_chat_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_chat_edit.max_length = 200
 	_chat_edit.text_submitted.connect(_send_chat)
+	# the LineEdit has focus, so Esc never reaches _unhandled_input
+	_chat_edit.gui_input.connect(func(e: InputEvent):
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+			_chat_edit.accept_event()
+			close_all())
 	bar.add_child(_chat_edit)
 	bar.add_child(UITheme.button("Enviar", func(): _send_chat(_chat_edit.text), 120))
+	bar.add_child(UITheme.button("Fechar", close_all, 110))
 	bar.add_child(UITheme.button("✕", close_all, 56))
 
 
@@ -426,22 +432,31 @@ func fade_sleep() -> void:
 
 
 # ------------------------------------------------------------------ keyboard
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
-		if touch.editing:
-			touch._load_layout()
-			_end_layout_edit()
-		elif _settings_wrap.visible:
-			_settings_wrap.visible = false
-			_pause.visible = true
-		elif _any_screen():
-			close_all()
-		elif not _death.visible and not _loading.visible:
-			open_pause()
-		get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACK:
+## Android "Back" arrives as a notification (quit_on_go_back is off, see Game).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		back_pressed()
+
+
+## Same as Esc: leave the layout editor, close the open screen or open pause.
+func back_pressed() -> void:
+	if touch.editing:
+		touch._load_layout()
+		_end_layout_edit()
+	elif _settings_wrap.visible:
+		_settings_wrap.visible = false
+		_pause.visible = true
+	elif _any_screen():
+		close_all()
+	elif not _death.visible and not _loading.visible:
 		open_pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var back: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACK
+	if back or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+		back_pressed()
+		get_viewport().set_input_as_handled()
 		return
 	if chat_open:
 		return
