@@ -26,10 +26,23 @@ func run(t: SceneTree) -> int:
 	tree.root.add_child(menu)
 	await wait(6.0)
 	await shot("main")
+	# a game hosted on the network, for the multiplayer screen's list
+	var lan := LanDiscovery.Host.new()
+	lan.info = {"v": Net.PROTOCOL, "i": "shot1", "w": "Ilha da Ana", "h": "Ana", "p": Net.DEFAULT_PORT, "n": 2, "m": 9, "g": "survival"}
+	lan.start()
 	for scr in ["create", "worlds", "multiplayer", "settings", "credits"]:
 		menu._show(scr)
-		await wait(0.6)
+		for i in 12:
+			lan.poll(0.1)
+			await wait(0.1)
 		await shot(scr)
+	lan.stop()
+	# the dialog shown while getting back into a game after the connection dropped
+	Game.reconnect = {"address": "127.0.0.1", "port": 24698, "tries": 2, "max": 10}
+	menu._reconnect_try()
+	await wait(0.4)
+	await shot("reconnect")
+	menu._cancel_connecting()
 	menu.queue_free()
 	await wait(0.3)
 	finished = true

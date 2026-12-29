@@ -52,7 +52,25 @@ func _run() -> int:
 	check(await wait_until(func(): return FileAccess.file_exists(sync_file("host_ready")), 120.0), "host ready")
 	var hf := FileAccess.open(sync_file("host_ready"), FileAccess.READ)
 	var pos_info: Array = hf.get_var()
-	check(Game.join("127.0.0.1", PORT) == OK, "connect started")
+	# find the host on the network, then join through its room code
+	var browser := LanDiscovery.Browser.new()
+	browser.start()
+	var found := {}
+	var waited := 0.0
+	while found.is_empty() and waited < 15.0:
+		browser.poll(0.1)
+		for g in browser.list():
+			if int(g["port"]) == PORT:
+				found = g
+		await wait(0.1)
+		waited += 0.1
+	browser.stop()
+	check(found.get("host", "") == "Anfitriao" and found.get("version", 0) == Net.PROTOCOL,
+		"host found on the network in %.1f s (%s:%d, \"%s\")" % [waited, found.get("ip", "-"), found.get("port", 0), found.get("world", "")])
+	var code := LanDiscovery.room_code(str(found.get("ip", "127.0.0.1")), PORT)
+	var target := LanDiscovery.parse_room_code(code)
+	check(target.get("port", 0) == PORT, "room code %s" % code)
+	check(Game.join(str(target.get("ip", "127.0.0.1")), int(target.get("port", PORT))) == OK, "connect started with the room code")
 	check(await wait_until(func(): return session() != null and not session().loading, 60.0), "joined and world loaded")
 	var s = session()
 	if s == null:
@@ -129,6 +147,34 @@ func _run() -> int:
 	Net.send_break(fp, "")
 	check(await wait_until(func(): return s.world.get_block(fp.x, fp.y, fp.z) == before, 5.0), "host corrected the out-of-reach prediction")
 	FileAccess.open(sync_file("client_far_done"), FileAccess.WRITE).store_string("ok")
+	# the connection drops: back to the menu, which reconnects by itself
+	check(await wait_until(func(): return FileAccess.file_exists(sync_file("host_tokens_checked")), 30.0), "host checked the reconnection rules")
+	p.inventory.add_item("emerald", 3)
+	var before_pos := p.position
+	# on one machine the menu may only be up for a frame or two: watch for it
+	var seen := {"menu": false, "connecting": false}
+	var on_added := func(n: Node):
+		if n.scene_file_path == Game.MENU_SCENE:
+			seen["menu"] = true
+	var on_status := func(t: String):
+		if t.begins_with("Conectando"):
+			seen["connecting"] = true
+	tree.node_added.connect(on_added)
+	Net.status_changed.connect(on_status)
+	var old_s = s
+	Net.debug_drop_connection()
+	check(await wait_until(func(): return seen["menu"], 10.0), "connection lost: back to the menu")
+	check(await wait_until(func(): return seen["connecting"], 10.0), "the menu is reconnecting")
+	check(await wait_until(func(): return session() != null and session() != old_s and not session().loading, 60.0), "reconnected and back in the world")
+	tree.node_added.disconnect(on_added)
+	Net.status_changed.disconnect(on_status)
+	s = session()
+	if s != null:
+		p = s.player
+		check(p.inventory.count("emerald") == 3 and p.inventory.count("diamond") == 5, "inventory kept across the reconnection")
+		check(p.position.distance_to(before_pos) < 3.0, "back where it was (%s vs %s)" % [str(p.position), str(before_pos)])
+		check(Game.reconnect.is_empty() and Net.active, "connected again")
+	FileAccess.open(sync_file("client_reconnected"), FileAccess.WRITE).store_string("ok")
 	await wait_until(func(): return FileAccess.file_exists(sync_file("host_done")), 60.0)
 	Net.leave()
 	await wait(1.0)

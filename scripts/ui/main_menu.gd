@@ -40,9 +40,12 @@ func _ready() -> void:
 		Game.menu_message = ""
 	Net.connection_failed.connect(_on_join_failed)
 	Net.status_changed.connect(_on_net_status)
+	if not Game.reconnect.is_empty():
+		_reconnect_try.call_deferred()
 
 
 func _exit_tree() -> void:
+	_stop_lan_browser()
 	if world:
 		world.shutdown()
 	if Net.connection_failed.is_connected(_on_join_failed):
@@ -76,6 +79,12 @@ func _build_panorama() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _lan_browser:
+		_lan_browser.poll(delta)
+		_lan_t -= delta
+		if _lan_t <= 0.0:
+			_lan_t = 0.5
+			_refresh_lan_list()
 	world.set_focus([[_cam_center, true]])
 	_cam_angle += delta * 0.035
 	var r := 26.0
@@ -162,6 +171,10 @@ func _show(name: String) -> void:
 	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(s, "modulate:a", 1.0, 0.3)
 	tw.tween_property(s, "position", Vector2.ZERO, 0.35)
+	if name == "multiplayer":
+		_start_lan_browser()
+	else:
+		_stop_lan_browser()
 	match name:
 		"worlds":
 			_refresh_worlds()
@@ -192,7 +205,9 @@ func _notification(what: int) -> void:
 ## Closes the dialog or returns to the main screen; on the main screen the
 ## Android Back button asks before leaving the game.
 func back_pressed() -> void:
-	if _dialog:
+	if _dialog and _dialog_cancels:
+		_cancel_connecting()
+	elif _dialog:
 		_dialog.queue_free()
 		_dialog = null
 	elif _current != "main":
@@ -460,6 +475,11 @@ var _m_addr: LineEdit
 var _m_port: SpinBox
 var _m_host_port: SpinBox
 var _m_info: Label
+var _lan_list: VBoxContainer
+var _lan_browser: LanDiscovery.Browser
+var _lan_sig := "-"
+var _lan_t := 0.0
+var _dialog_cancels := false   # the open dialog is a connection in progress
 
 
 func _build_multiplayer() -> void:
@@ -485,27 +505,35 @@ func _build_multiplayer() -> void:
 	# join column
 	var j := VBoxContainer.new()
 	j.custom_minimum_size = Vector2(500, 0)
+	j.add_theme_constant_override("separation", 6)
 	cols.add_child(j)
-	j.add_child(UITheme.label("Entrar em um servidor", 22, UITheme.C_ACCENT))
+	j.add_child(UITheme.label("Entrar em um jogo", 22, UITheme.C_ACCENT))
+	j.add_child(UITheme.label("Jogos na sua rede (Wi-Fi):", 16, UITheme.C_TEXT_DIM))
+	var lsc := ScrollContainer.new()
+	lsc.custom_minimum_size = Vector2(500, 150)
+	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	j.add_child(lsc)
+	_lan_list = VBoxContainer.new()
+	_lan_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lsc.add_child(_lan_list)
+	j.add_child(UITheme.label("Ou digite o código da sala ou o endereço:", 16, UITheme.C_TEXT_DIM))
 	var arow := HBoxContainer.new()
-	arow.add_child(UITheme.label("Endereço:", 18))
 	_m_addr = LineEdit.new()
-	_m_addr.text = str(Settings.get_v("last_server", "127.0.0.1"))
-	_m_addr.placeholder_text = "IP do anfitrião (ex.: 192.168.0.10)"
-	_m_addr.custom_minimum_size = Vector2(330, 46)
+	_m_addr.text = str(Settings.get_v("last_server", ""))
+	_m_addr.placeholder_text = "Ex.: 5G0R-1KCF ou 192.168.0.10"
+	_m_addr.custom_minimum_size = Vector2(300, 46)
+	_m_addr.text_submitted.connect(func(_t: String): _on_join())
 	arow.add_child(_m_addr)
-	j.add_child(arow)
-	var prow := HBoxContainer.new()
-	prow.add_child(UITheme.label("Porta:", 18))
+	arow.add_child(UITheme.label(" Porta:", 16))
 	_m_port = SpinBox.new()
 	_m_port.min_value = 1024
 	_m_port.max_value = 65535
 	_m_port.value = Net.DEFAULT_PORT
-	_m_port.custom_minimum_size = Vector2(180, 46)
-	prow.add_child(_m_port)
-	j.add_child(prow)
+	_m_port.custom_minimum_size = Vector2(130, 46)
+	arow.add_child(_m_port)
+	j.add_child(arow)
 	j.add_child(UITheme.button("Conectar", _on_join, 0, 52))
-	var hint := UITheme.label("Os dispositivos precisam estar na mesma rede (Wi-Fi/LAN) ou o anfitrião deve liberar a porta UDP no roteador para jogar pela Internet.", 15, UITheme.C_TEXT_DIM)
+	var hint := UITheme.label("Com o código, os aparelhos precisam estar na mesma rede. Pela Internet, o anfitrião precisa liberar a porta UDP no roteador e passar o IP público.", 14, UITheme.C_TEXT_DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(480, 0)
 	j.add_child(hint)
@@ -527,6 +555,7 @@ func _build_multiplayer() -> void:
 	_m_host_port.max_value = 65535
 	_m_host_port.value = Net.DEFAULT_PORT
 	_m_host_port.custom_minimum_size = Vector2(180, 46)
+	_m_host_port.value_changed.connect(func(_v: float): _update_host_info())
 	hrow.add_child(_m_host_port)
 	hrow.add_child(UITheme.button("Hospedar", _on_host, 200, 50))
 	h.add_child(hrow)
@@ -556,21 +585,112 @@ func _refresh_host_list() -> void:
 		if id == _host_selected:
 			b.add_theme_stylebox_override("normal", UITheme.sb(UITheme.C_ACCENT_DARK, UITheme.C_ACCENT, 2, 8, 14))
 		_host_list.add_child(b)
+	_update_host_info()
+
+
+func _update_host_info() -> void:
 	var ips := Net.local_addresses()
-	_m_info.text = "Seu IP na rede local: %s\nInforme este endereço aos seus amigos." % (", ".join(ips) if ips.size() > 0 else "desconhecido")
-
-
-func _on_join() -> void:
-	var addr := _m_addr.text.strip_edges()
-	if addr == "":
-		_message("Multiplayer", "Informe o endereço do servidor.")
+	if ips.is_empty():
+		_m_info.text = "Nenhuma rede local (Wi-Fi) encontrada. Conecte-se a uma rede para jogar com amigos."
 		return
-	Settings.set_v("last_server", addr)
-	var err := Game.join(addr, int(_m_port.value))
+	_m_info.text = "Seu IP na rede local: %s\nCódigo da sala: %s\nNa mesma rede, seus amigos veem o jogo na lista ou entram com o código." % [
+		", ".join(ips), LanDiscovery.room_code(ips[0], int(_m_host_port.value))]
+
+
+func _start_lan_browser() -> void:
+	if _lan_browser or OS.has_feature("web"):
+		return
+	_lan_browser = LanDiscovery.Browser.new()
+	_lan_browser.start()
+	_lan_sig = "-"
+	_lan_t = 0.0
+
+
+func _stop_lan_browser() -> void:
+	if _lan_browser:
+		_lan_browser.stop()
+		_lan_browser = null
+
+
+func _refresh_lan_list() -> void:
+	var games: Array = _lan_browser.list() if _lan_browser else []
+	var sig := ""
+	for g in games:
+		sig += "%s|%s|%d|%d|%s|%s;" % [g["id"], g["ip"], g["port"], g["players"], g["world"], g["host"]]
+	if sig == _lan_sig:
+		return
+	_lan_sig = sig
+	for c in _lan_list.get_children():
+		c.queue_free()
+	if games.is_empty():
+		_lan_list.add_child(UITheme.label("Procurando jogos na rede...", 16, UITheme.C_TEXT_DIM))
+		return
+	for g in games:
+		var same: bool = int(g["version"]) == Net.PROTOCOL
+		var text := "%s — %s  •  %d/%d  •  %s" % [g["world"], g["host"], g["players"], g["max"], Game.mode_display(g["mode"])]
+		if not same:
+			text += "  (versão diferente)"
+		var ip: String = g["ip"]
+		var port: int = g["port"]
+		var label := "%s (%s)" % [g["world"], g["host"]]
+		var b := UITheme.button(text, func(): _join_address(ip, port, label), 490, 46)
+		b.disabled = not same
+		_lan_list.add_child(b)
+
+
+## The join field takes a room code or an address (IP or name).
+func _on_join() -> void:
+	var text := _m_addr.text.strip_edges()
+	if text == "":
+		_message("Multiplayer", "Digite o código da sala ou o endereço do anfitrião.")
+		return
+	var addr := text
+	var port := int(_m_port.value)
+	var code := LanDiscovery.parse_room_code(text)
+	if not code.is_empty():
+		addr = code["ip"]
+		port = int(code["port"])
+	elif not text.contains(".") and not text.contains(":") and text.replace("-", "").length() in [8, 11]:
+		_message("Multiplayer", "Código da sala inválido. Confira as letras e os números (ex.: 5G0R-1KCF).")
+		return
+	Settings.set_v("last_server", text)
+	_join_address(addr, port, text)
+
+
+func _join_address(addr: String, port: int, label: String) -> void:
+	Game.reconnect = {}
+	var err := Game.join(addr, port)
 	if err != OK:
 		_message("Multiplayer", "Não foi possível iniciar a conexão (erro %d)." % err)
 		return
-	_dialog_wait("Conectando a %s..." % addr)
+	_dialog_wait("Conectando a %s..." % label)
+
+
+# the connection to a server dropped during the game: keep trying to get back
+func _reconnect_try() -> void:
+	var r: Dictionary = Game.reconnect
+	if r.is_empty() or not is_inside_tree():
+		return
+	r["tries"] = int(r.get("tries", 0)) + 1
+	var most := int(r.get("max", 10))
+	_close_dialog()
+	if int(r["tries"]) > most:
+		Game.reconnect = {}
+		_message("Multiplayer", "A conexão com o servidor caiu e não foi possível voltar.\nVerifique a rede e entre de novo.")
+		return
+	_dialog_wait("A conexão com o servidor caiu.\nReconectando... (tentativa %d de %d)" % [r["tries"], most])
+	if Net.join(str(r["address"]), int(r["port"]), str(Settings.get_v("player_name", "Jogador")), true) != OK:
+		_reconnect_later()
+
+
+func _reconnect_later() -> void:
+	get_tree().create_timer(2.0).timeout.connect(_reconnect_try)
+
+
+func _cancel_connecting() -> void:
+	Game.reconnect = {}
+	Net.leave()
+	_close_dialog()
 
 
 func _on_host() -> void:
@@ -583,6 +703,9 @@ func _on_host() -> void:
 
 
 func _on_join_failed(reason: String) -> void:
+	if not Game.reconnect.is_empty():
+		_reconnect_later()
+		return
 	if _dialog:
 		_dialog.queue_free()
 		_dialog = null
@@ -646,6 +769,7 @@ Obrigado por jogar!""", 18)
 
 # ------------------------------------------------------------------ dialogs
 func _make_dialog(title: String, text: String) -> VBoxContainer:
+	_dialog_cancels = false
 	if _dialog:
 		_dialog.queue_free()
 	_dialog = Control.new()
@@ -665,6 +789,7 @@ func _make_dialog(title: String, text: String) -> VBoxContainer:
 
 
 func _close_dialog() -> void:
+	_dialog_cancels = false
 	if _dialog:
 		_dialog.queue_free()
 		_dialog = null
@@ -693,9 +818,8 @@ func _confirm(title: String, text: String, on_yes: Callable) -> void:
 
 func _dialog_wait(text: String) -> void:
 	var v := _make_dialog("Multiplayer", text)
+	_dialog_cancels = true
 	var bar := HBoxContainer.new()
 	bar.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(bar)
-	bar.add_child(UITheme.button("Cancelar", func():
-		Net.leave()
-		_close_dialog(), 160, 48))
+	bar.add_child(UITheme.button("Cancelar", _cancel_connecting, 160, 48))

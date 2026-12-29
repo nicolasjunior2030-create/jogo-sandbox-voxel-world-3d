@@ -13,6 +13,9 @@ var world_meta: Dictionary = {}
 var session_kind := "single"           # single | host | client
 var client_player_data: Dictionary = {}
 var menu_message := ""                 # shown by the main menu after returning
+## Set when the connection to a server dropped: the main menu keeps trying to
+## join it again. {"address", "port", "tries", "max"}
+var reconnect: Dictionary = {}
 
 
 func _ready() -> void:
@@ -111,12 +114,19 @@ func join(address: String, port: int) -> Error:
 
 ## Called by Net when the host accepted us.
 func start_client(info: Dictionary) -> void:
+	reconnect = {}
 	world_meta = info.get("meta", {})
 	world_meta["id"] = ""
 	client_player_data = info.get("player", {})
 	session_kind = "client"
 	SaveManager.set_current("")
 	_change_scene(GAME_SCENE)
+
+
+## Back to the menu after the connection dropped; the menu reconnects.
+func goto_menu_reconnect(address: String, port: int) -> void:
+	reconnect = {"address": address, "port": port, "tries": 0, "max": 10}
+	goto_menu("")
 
 
 func goto_menu(message := "") -> void:

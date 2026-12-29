@@ -14,12 +14,23 @@ extends Node
 ##
 ## All RPCs live on this autoload (/root/Net) so the node path is identical
 ## on every peer.
+##
+## Finding games: while the server is open it answers LAN queries and
+## announces itself (LanDiscovery.Host); room codes stand for its address.
+##
+## Reconnecting: the host gives each player a random token in the welcome.
+## When a client's connection drops unexpectedly it goes back to the menu,
+## which keeps trying to join the same address; the hello then carries the
+## token and the client's latest state. With the right token the host lets
+## the player back in even if it has not noticed the old connection dying
+## yet (it closes that one), and keeps the state the client brought back.
+## Without it, a name that is in use is refused as before.
 
 signal connection_failed(reason: String)
 signal joined_ok
 signal status_changed(text: String)
 
-const PROTOCOL := 1
+const PROTOCOL := 2
 const DEFAULT_PORT := 24680
 const MAX_CLIENTS := 8
 const STATE_RATE := 1.0 / 15.0
@@ -38,11 +49,18 @@ var peer: ENetMultiplayerPeer
 var port := DEFAULT_PORT
 var server_name := ""
 var status := ""
+var last_address := ""                 # the server this client joined last
+var last_port := 0
+var reconnects := 0                    # host: players let back in on a new connection
 
 # server state
 var _names: Dictionary = {}            # peer id -> player name
 var _ready_peers: Dictionary = {}      # peer id -> true once in the world
-var _pending_hello: Array = []         # [id, name, version] waiting for the host session
+var _pending_hello: Array = []         # [id, name, version, extra] waiting for the host session
+var _tokens: Dictionary = {}           # player name -> token given in its welcome
+var _lan: LanDiscovery.Host
+var _lan_id := ""
+var _lan_t := 0.0
 var _block_queue: PackedInt32Array = PackedInt32Array()
 var _block_t := 0.0
 var _state_t := 0.0
@@ -57,6 +75,9 @@ var _sound_t := 0.0
 var _join_name := ""
 var _inv_t := 0.0
 var _connecting := false
+var _token := ""                       # given by the host; lets us back in after a drop
+var _resume_snapshot: Dictionary = {}  # our state when the connection dropped
+var _held_peer: ENetMultiplayerPeer    # debug_drop_connection keeps the cut peer alive here
 
 
 func _ready() -> void:
@@ -91,9 +112,49 @@ func host(p: int = DEFAULT_PORT) -> Error:
 	is_host = true
 	_names.clear()
 	_ready_peers.clear()
+	_tokens.clear()
+	_start_lan()
 	_set_status("Servidor aberto na porta %d." % p)
 	return OK
 
+
+func _start_lan() -> void:
+	if _lan:
+		_lan.stop()
+	_lan = LanDiscovery.Host.new()
+	_lan_id = "%08x%08x" % [randi(), randi()]
+	_update_lan_info()
+	_lan.start()
+
+
+func _update_lan_info() -> void:
+	if _lan == null:
+		return
+	var m: Dictionary = session.meta if session and is_instance_valid(session) else Game.world_meta
+	var host_name := str(Settings.get_v("player_name", "Jogador"))
+	if session and is_instance_valid(session) and session.player:
+		host_name = session.player.player_name
+	_lan.info = {"v": PROTOCOL, "i": _lan_id, "w": str(m.get("name", "Mundo")), "h": host_name, "p": port,
+		"n": _ready_peers.size() + 1, "m": MAX_CLIENTS + 1, "g": str(m.get("mode", "survival"))}
+
+
+## The room code for this server (first local network address), or "".
+func room_code() -> String:
+	var ips := local_addresses()
+	if not is_host or ips.is_empty():
+		return ""
+	return LanDiscovery.room_code(ips[0], port)
+
+
+## Text to send to a friend so they can join this server.
+func invite_text() -> String:
+	var world := str(session.meta.get("name", "Mundo")) if session else "Mundo"
+	var code := room_code()
+	var ips := local_addresses()
+	if code == "":
+		return "Vamos jogar Voxel World 3D! Entre no mundo \"%s\" pelo menu Multiplayer, na porta %d." % [world, port]
+	return ("Vamos jogar Voxel World 3D! Entre no meu mundo \"%s\": abra Multiplayer, toque em \"Conectar\" " +
+		"e use o código da sala %s (precisamos estar na mesma rede Wi-Fi). Endereço: %s, porta %d.") % [world, code, ips[0], port]
 
 ## Turns a running single-player session into a hosted one.
 func open_to_lan() -> Error:
@@ -107,10 +168,15 @@ func open_to_lan() -> Error:
 	return err
 
 
-func join(address: String, p: int, player_name: String) -> Error:
+## resume: this is a reconnection after a drop (send the token and the
+## state we had).
+func join(address: String, p: int, player_name: String, resume := false) -> Error:
 	if OS.has_feature("web"):
 		return ERR_UNAVAILABLE  # browsers have no UDP sockets for ENet
 	leave()
+	if not resume:
+		_token = ""
+		_resume_snapshot = {}
 	peer = ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, p)
 	if err != OK:
@@ -118,7 +184,12 @@ func join(address: String, p: int, player_name: String) -> Error:
 		_set_status("Endereço inválido.")
 		return err
 	peer.get_host().compress(ENetConnection.COMPRESS_RANGE_CODER)
+	var sp := peer.get_peer(1)
+	if sp:
+		sp.set_timeout(0, 4000, 8000)   # give up on an unreachable server within 8 s
 	multiplayer.multiplayer_peer = peer
+	last_address = address
+	last_port = p
 	_join_name = player_name
 	active = true
 	is_host = false
@@ -143,8 +214,12 @@ func leave() -> void:
 	_names.clear()
 	_ready_peers.clear()
 	_pending_hello.clear()
+	_tokens.clear()
 	_last_entity_state.clear()
 	_block_queue.clear()
+	if _lan:
+		_lan.stop()
+		_lan = null
 	if peer:
 		peer.close()
 	peer = null
@@ -203,7 +278,10 @@ func _on_connected() -> void:
 		var sp := p.get_peer(1)
 		if sp:
 			sp.set_timeout(0, 6000, 15000)
-	_rpc_hello.rpc_id(1, _join_name, PROTOCOL)
+	var extra := {}
+	if _token != "":
+		extra = {"token": _token, "snap": _resume_snapshot}
+	_rpc_hello.rpc_id(1, _join_name, PROTOCOL, extra)
 
 
 func _on_connection_failed() -> void:
@@ -216,20 +294,43 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
-	var in_game := session != null
+	var in_game := session != null and is_instance_valid(session)
+	if in_game and session.player and _ready_peers.has(-1):
+		_resume_snapshot = _player_snapshot()
 	active = false
+	_connecting = false
+	_ready_peers.clear()
 	peer = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_set_status("Conexão com o servidor perdida.")
 	if in_game:
 		session.world.shutdown()
-		Game.goto_menu("A conexão com o servidor foi perdida.")
+		if _token != "" and last_address != "":
+			Game.goto_menu_reconnect(last_address, last_port)
+		else:
+			Game.goto_menu("A conexão com o servidor foi perdida.")
 	else:
 		connection_failed.emit("O servidor encerrou a conexão.")
 
 
+## Tests: cut the connection the way a network failure would. The host is
+## not told (the old connection is kept, unpolled, until the next one), and
+## this side reacts as it does when the connection times out.
+func debug_drop_connection() -> void:
+	if not active or is_host:
+		return
+	_held_peer = peer
+	_on_server_disconnected()
+
+
 # ================================================================== main loop
 func _process(delta: float) -> void:
+	if _lan:
+		_lan_t -= delta
+		if _lan_t <= 0.0:
+			_lan_t = 1.0
+			_update_lan_info()
+		_lan.poll(delta)
 	if not active or session == null or not is_instance_valid(session):
 		return
 	if is_host:
@@ -243,7 +344,7 @@ func _server_process(delta: float) -> void:
 		return
 	while not _pending_hello.is_empty():
 		var h: Array = _pending_hello.pop_front()
-		_handle_hello(h[0], h[1], h[2])
+		_handle_hello(h[0], h[1], h[2], h[3])
 	_block_t += delta
 	if _block_t >= BLOCK_FLUSH and _block_queue.size() > 0:
 		_block_t = 0.0
@@ -546,31 +647,64 @@ func _send_block_to(id: int, p: Vector3i) -> void:
 
 # ================================================================== RPC: handshake
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_hello(pname: String, version: int) -> void:
+func _rpc_hello(pname: String, version: int, extra: Dictionary) -> void:
 	if not is_host:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if session == null or session.loading:
-		_pending_hello.append([id, pname, version])
+		_pending_hello.append([id, pname, version, extra])
 		return
-	_handle_hello(id, pname, version)
+	_handle_hello(id, pname, version, extra)
 
 
-func _handle_hello(id: int, pname: String, version: int) -> void:
+## Whether a player may come in: {"ok": true, "name", "replaces": the peer
+## id of this player's old connection (0 if none), "resumes": the token
+## matched} or {"ok": false, "reason"}.
+func hello_verdict(id: int, pname: String, version: int, extra: Dictionary) -> Dictionary:
 	pname = pname.strip_edges().left(16)
 	if version != PROTOCOL:
-		_rpc_reject.rpc_id(id, "Versão incompatível (servidor %d, cliente %d)." % [PROTOCOL, version])
-		return
+		return {"ok": false, "reason": "Versão incompatível (servidor %d, cliente %d)." % [PROTOCOL, version]}
 	if pname.length() < 2:
-		_rpc_reject.rpc_id(id, "Nome de jogador inválido.")
+		return {"ok": false, "reason": "Nome de jogador inválido."}
+	if pname == session.player.player_name:
+		return {"ok": false, "reason": "Já existe um jogador chamado %s neste servidor." % pname}
+	var tok := str(extra.get("token", ""))
+	var resumes := tok != "" and tok == str(_tokens.get(pname, ""))
+	var old := 0
+	for pid in _names:
+		if pid != id and _names[pid] == pname:
+			old = pid
+	if old != 0 and not resumes:
+		return {"ok": false, "reason": "Já existe um jogador chamado %s neste servidor." % pname}
+	if old == 0 and _names.size() >= MAX_CLIENTS:
+		return {"ok": false, "reason": "Servidor cheio."}
+	return {"ok": true, "name": pname, "replaces": old, "resumes": resumes}
+
+
+func _handle_hello(id: int, pname: String, version: int, extra: Dictionary) -> void:
+	var v := hello_verdict(id, pname, version, extra)
+	if not v["ok"]:
+		_rpc_reject.rpc_id(id, v["reason"])
 		return
-	if pname == session.player.player_name or pname in _names.values():
-		_rpc_reject.rpc_id(id, "Já existe um jogador chamado %s neste servidor." % pname)
-		return
-	if _names.size() >= MAX_CLIENTS:
-		_rpc_reject.rpc_id(id, "Servidor cheio.")
-		return
+	pname = v["name"]
+	var old: int = v["replaces"]
+	if old != 0:
+		# the same player on a new connection before the old one timed out
+		Log.info("net: %s reconnected (peer %d replaces %d)" % [pname, id, old])
+		reconnects += 1
+		_on_peer_disconnected(old)
+		if peer:
+			peer.disconnect_peer(old)   # its own disconnect event later finds nothing left to do
+	var snap = extra.get("snap")
+	if v["resumes"] and snap is Dictionary and not snap.is_empty() and var_to_bytes(snap).size() < 200000:
+		# the state the player had when the connection dropped is newer than ours
+		var players: Dictionary = session.meta.get("players", {})
+		snap["dim"] = session.world.dimension
+		players[pname] = snap
+		session.meta["players"] = players
 	_names[id] = pname
+	var token := "%08x%08x%08x" % [randi(), randi(), randi()]
+	_tokens[pname] = token
 	var m: Dictionary = session.meta
 	var info := {
 		"meta": {"name": m.get("name", "Mundo"), "seed": m.get("seed", 0), "gen": m.get("gen", {}), "mode": m.get("mode", "survival"),
@@ -578,6 +712,7 @@ func _handle_hello(id: int, pname: String, version: int) -> void:
 			"day": session.sky.day_count, "weather": session.weather.save_state(), "dimension": session.world.dimension, "id": ""},
 		"player": _player_record(pname),
 		"host": session.player.player_name,
+		"token": token,
 	}
 	_rpc_welcome.rpc_id(id, info)
 
@@ -602,6 +737,9 @@ func _player_record(pname: String) -> Dictionary:
 @rpc("authority", "call_remote", "reliable")
 func _rpc_welcome(info: Dictionary) -> void:
 	_connecting = false
+	_token = str(info.get("token", ""))
+	_resume_snapshot = {}
+	_held_peer = null
 	_ready_peers[-1] = true
 	server_name = str(info.get("host", ""))
 	_set_status("Entrando em %s..." % info["meta"].get("name", ""))
@@ -623,6 +761,7 @@ func _rpc_reject(reason: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_kick(reason: String) -> void:
+	_token = ""   # sent away on purpose: no reconnecting
 	active = false
 	if peer:
 		peer.close()

@@ -24,6 +24,8 @@ var _chat_edit: LineEdit
 var _fade: ColorRect
 var _layout_bar: Control
 var _player_list: Label
+var _open_lan_btn: Button
+var _invite_btn: Button
 var _sign: Control
 var _sign_edits: Array = []
 var _sign_pos := Vector3i.ZERO
@@ -119,11 +121,20 @@ func _build_pause() -> void:
 		v.add_child(UITheme.button("Salvar agora", func():
 			if session.save_game():
 				hud.toast("Mundo salvo!")))
-	if session.kind == "single" and not OS.has_feature("web"):
-		v.add_child(UITheme.button("Abrir para multiplayer (LAN/Internet)", func():
-			var err := Net.open_to_lan()
-			hud.toast("Servidor aberto na porta %d" % Net.DEFAULT_PORT if err == OK else "Falha ao abrir servidor")
-			close_all()))
+	_open_lan_btn = UITheme.button("Abrir para multiplayer (LAN/Internet)", func():
+		var err := Net.open_to_lan()
+		if err != OK:
+			hud.toast("Não foi possível abrir o servidor (a porta %d pode estar em uso)." % Net.DEFAULT_PORT)
+		elif Net.room_code() != "":
+			hud.toast("Servidor aberto! Código da sala: %s" % Net.room_code())
+		else:
+			hud.toast("Servidor aberto na porta %d." % Net.port)
+		close_all())
+	v.add_child(_open_lan_btn)
+	_invite_btn = UITheme.button("Copiar convite", func():
+		DisplayServer.clipboard_set(Net.invite_text())
+		hud.toast("Convite copiado. Cole numa mensagem para seus amigos."))
+	v.add_child(_invite_btn)
 	v.add_child(UITheme.button("Salvar e sair para o menu", func(): session.quit_to_menu()))
 	var info := UITheme.label("", 15, UITheme.C_TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	info.name = "Info"
@@ -411,7 +422,14 @@ func open_pause() -> void:
 		info.text = "%s • %s • %s\n%s • Dia %d • %s" % [w.get("name", ""), UITheme.mode_name(session.player.mode), UITheme.difficulty_name(session.difficulty),
 			UITheme.dimension_name(session.world.dimension), session.sky.day_count + 1, session.sky.clock_string()]
 		if Net.active:
-			info.text += "\nJogadores online: %d" % (session.remote_players.size() + 1)
+			var names: Array = [session.player.player_name]
+			for rp in session.remote_players.values():
+				names.append(rp.player_name)
+			info.text += "\nJogadores online (%d): %s" % [names.size(), ", ".join(PackedStringArray(names))]
+			if Net.is_host and Net.room_code() != "":
+				info.text += "\nCódigo da sala: %s" % Net.room_code()
+	_open_lan_btn.visible = session.kind == "single" and not Net.active and not OS.has_feature("web")
+	_invite_btn.visible = Net.active and Net.is_host
 	if session.is_server() and not session.net_active():
 		session.save_game()
 

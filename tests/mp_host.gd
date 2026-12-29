@@ -101,6 +101,24 @@ func run(t: SceneTree) -> int:
 	check(await wait_until(func(): return FileAccess.file_exists(sync_dir() + "/client_far_done"), 30.0), "client sent the far request")
 	await wait(1.0)
 	check(s.world.get_block(far.x, far.y, far.z) == far_b, "out-of-reach break rejected")
+	# reconnection rules: a second connection under the same name needs the token
+	var cid: int = s.remote_players.keys()[0]
+	var tok: String = Net._tokens.get("Cliente", "")
+	check(tok.length() >= 16, "the client got a reconnection token")
+	check(not Net.hello_verdict(4242, "Cliente", Net.PROTOCOL, {})["ok"], "someone else using the same name is refused")
+	check(not Net.hello_verdict(4242, "Cliente", Net.PROTOCOL, {"token": "abc"})["ok"], "a wrong token is refused")
+	var v: Dictionary = Net.hello_verdict(4242, "Cliente", Net.PROTOCOL, {"token": tok})
+	check(v["ok"] and v["replaces"] == cid and v["resumes"], "the right token takes over the old connection")
+	check(not Net.hello_verdict(4242, "Novo", Net.PROTOCOL - 1, {})["ok"], "an older game version is refused")
+	check(Net.hello_verdict(4242, "Novo", Net.PROTOCOL, {})["ok"], "a new name is let in")
+	FileAccess.open(sync_dir() + "/host_tokens_checked", FileAccess.WRITE).store_string("ok")
+	# the client's connection drops without a word; it comes back by itself
+	check(await wait_until(func(): return FileAccess.file_exists(sync_dir() + "/client_reconnected"), 90.0), "client says it reconnected")
+	check(Net.reconnects == 1, "let back in before the old connection timed out")
+	check(s.remote_players.size() == 1 and not s.remote_players.has(cid), "only the new connection is in the game")
+	var rp2: RemotePlayer = s.remote_players.values()[0] if s.remote_players.size() > 0 else null
+	check(rp2 != null and rp2.player_name == "Cliente", "as the same player")
+	check(str(s.meta.get("players", {}).get("Cliente", {})).contains("emerald"), "with the state it had when the connection dropped")
 	FileAccess.open(sync_dir() + "/host_done", FileAccess.WRITE).store_string("ok")
 	check(await wait_until(func(): return s.remote_players.is_empty(), 60.0), "client disconnect detected")
 	check(s.meta.get("players", {}).has("Cliente"), "client data stored for next session")

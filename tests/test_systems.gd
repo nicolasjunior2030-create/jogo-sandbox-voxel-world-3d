@@ -222,6 +222,9 @@ func run(t: SceneTree) -> int:
 	await clear_mobs()
 
 	print("-- breeding")
+	for e in s.entities.entities.duplicate():
+		if e is ItemDrop:   # the wheat harvested earlier must not be picked up here
+			s.entities.remove_entity(e)
 	var c1: Mob = s.entities.spawn_mob("cow", Vector3(base) + Vector3(3.5, 0.1, -3.5))
 	var c2: Mob = s.entities.spawn_mob("cow", Vector3(base) + Vector3(4.5, 0.1, -3.5))
 	await wait(0.3)
@@ -229,7 +232,7 @@ func run(t: SceneTree) -> int:
 	interact(c1, "wheat")
 	interact(c2, "wheat")
 	check(c1.love > 0.0 and c2.love > 0.0, "fed cows enter love mode")
-	check(p.inventory.count("wheat") == 2, "wheat consumed")
+	check(p.inventory.count("wheat") == 2, "wheat consumed (%d left)" % p.inventory.count("wheat"))
 	Engine.time_scale = 4.0
 	var baby_born := func():
 		for e in s.entities.entities:

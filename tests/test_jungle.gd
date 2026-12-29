@@ -429,6 +429,10 @@ func check_world() -> void:
 	check(not r.is_empty() and Crafting.craft(r, p.inventory, 1) >= 0 and p.inventory.count("mossy_stone_bricks") == 1, "stone bricks and a vine make mossy stone bricks")
 	check(Registry.smelt_result("stone_bricks").get("output", "") == "cracked_stone_bricks", "smelting stone bricks cracks them")
 	check(MobSpawner.ANIMALS.has(MobSpawner.JUNGLE), "animals live in the jungle")
+	s.world.shutdown()
+	s.queue_free()
+	await wait(0.3)
+	SaveManager.delete_world(id)
 
 
 func run(t: SceneTree) -> int:

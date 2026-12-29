@@ -121,6 +121,8 @@ func _ready() -> void:
 	if kind == "host":
 		Net.on_session_started()
 	message.emit("Bem-vindo a %s!" % meta.get("name", "Voxel World"))
+	if kind == "host" and Net.room_code() != "":
+		message.emit("Servidor aberto. Código da sala: %s" % Net.room_code())
 
 
 func _apply_settings() -> void:
@@ -269,6 +271,7 @@ func _process(delta: float) -> void:
 		_tick_block_entities(_ticker_t)
 		_ticker_t = 0.0
 	_check_portal(dt)
+	_update_boss_bar()
 	_env_t -= dt
 	if _env_t <= 0.0:
 		_env_t = 1.0
@@ -309,14 +312,25 @@ func _update_environment_audio() -> void:
 	Audio.set_ambient(amb)
 
 
-func _update_music() -> void:
-	if active_boss != null and is_instance_valid(active_boss) and not active_boss.dead and active_boss.position.distance_to(player.position) < 48.0:
-		Audio.set_music_context("boss")
-		if hud:
-			hud.show_boss(active_boss.display, active_boss.health / active_boss.max_health)
+func _boss_near() -> bool:
+	return active_boss != null and is_instance_valid(active_boss) and not active_boss.dead and active_boss.position.distance_to(player.position) < 48.0
+
+
+## Every frame, so the bar shows as soon as the boss appears and follows its
+## health during the fight.
+func _update_boss_bar() -> void:
+	if hud == null:
 		return
-	if hud:
+	if _boss_near():
+		hud.show_boss(active_boss.display, active_boss.health / active_boss.max_health)
+	elif hud._boss_box.visible:
 		hud.show_boss("", 0.0)
+
+
+func _update_music() -> void:
+	if _boss_near():
+		Audio.set_music_context("boss")
+		return
 	match world.dimension:
 		Voxel.DIM_VOLCANIC:
 			Audio.set_music_context("volcanic")
@@ -1312,13 +1326,25 @@ func _tick_spawner(p: Vector3i, be: Dictionary, dt: float) -> void:
 	if count >= 5:
 		return
 	for i in rng.randi_range(1, 3):
-		for tries in 6:
-			var q := Vector3i(p.x + rng.randi_range(-3, 3), p.y + rng.randi_range(-1, 1), p.z + rng.randi_range(-3, 3))
-			if Pathfinder.standable(world, q.x, q.y, q.z, 2, true):
-				var m: Mob = entities.spawn_mob(type, Vector3(q) + Vector3(0.5, 0, 0.5), {"natural": true})
-				if m:
-					entities.burst(m.center(), Color(0.8, 0.3, 0.2), 10, 2.0)
-				break
+		var q := _spawner_spot(p)
+		if q.y > -1000:
+			var m: Mob = entities.spawn_mob(type, Vector3(q) + Vector3(0.5, 0, 0.5), {"natural": true})
+			if m:
+				entities.burst(m.center(), Color(0.8, 0.3, 0.2), 10, 2.0)
+
+
+## A free spot for a spawner's creature: a random column within 3 blocks,
+## searched from just above the spawner down to two blocks below it, so a
+## spawner standing on a floor finds that floor (the old single random
+## height missed it two times out of three).
+func _spawner_spot(p: Vector3i) -> Vector3i:
+	for tries in 8:
+		var x := p.x + rng.randi_range(-3, 3)
+		var z := p.z + rng.randi_range(-3, 3)
+		for y in range(p.y + 1, p.y - 3, -1):
+			if Vector3i(x, y, z) != p and Pathfinder.standable(world, x, y, z, 2, true):
+				return Vector3i(x, y, z)
+	return Vector3i(0, -10000, 0)
 
 
 ## The sign editor's "Pronto": sends the text to the host, or applies it here.
