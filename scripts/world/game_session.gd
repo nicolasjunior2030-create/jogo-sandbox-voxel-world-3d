@@ -887,15 +887,19 @@ func _use_altar(actor: Node, p: Vector3i, b: int, held_id: String) -> Dictionary
 	return {"consume": int(need[1]), "need": need[0]}
 
 
-func _place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
-	if held_id == "":
+## What placing the held item on the target would do, without changing anything.
+## {} when the item places nothing there. Otherwise "pos", "block" (id), "name",
+## "facing", "upper" ([pos, id] of a door's top half, or null), "ok" and, when
+## the spot is not allowed, "why". Used to place, for the preview while
+## building, and by the host to validate other players.
+func plan_place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
+	if held_id == "" or target.is_empty():
 		return {}
 	var it := Registry.item(held_id)
 	var places: String = it.get("places", "")
 	var bid := Registry.item_block(held_id)
 	if bid <= 0 and places == "":
 		return {}
-	var mode: String = actor.get("mode")
 	var tp: Vector3i = target["pos"]
 	var tb: int = target["block"]
 	var normal: Vector3i = target["normal"]
@@ -908,29 +912,31 @@ func _place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 	if cur != 0 and Registry.replaceable[cur] == 0 and Registry.liquid[cur] == 0:
 		return {}
 	var look: Vector3 = actor.look_dir()
-	var facing := _facing_from_look(look)
-	var meta_v := -1
+	var plan := {"pos": q, "facing": _facing_from_look(look), "upper": null, "ok": true, "why": ""}
 	var nm := ""
 	match places:
 		"door":
 			var axis := "x" if absf(look.z) > absf(look.x) else "z"
 			var up := q + Vector3i(0, 1, 0)
 			var ub := world.get_block_v(up)
+			plan["upper"] = [up, Registry.id_of("door_%s_closed_upper" % axis)]
+			plan["name"] = "door_%s_closed_lower" % axis
+			plan["block"] = Registry.id_of(plan["name"])
 			if ub != 0 and Registry.replaceable[ub] == 0:
-				return {}
-			if Registry.solid[world.get_block(q.x, q.y - 1, q.z)] == 0:
-				return {}
-			if _blocked_by_entity(q) or _blocked_by_entity(up):
-				return {}
-			world.set_block(q.x, q.y, q.z, Registry.id_of("door_%s_closed_lower" % axis))
-			world.set_block(up.x, up.y, up.z, Registry.id_of("door_%s_closed_upper" % axis))
-			Audio.play_place("wood", Vector3(q))
-			return {"ok": true, "consume": 0 if mode == "creative" else 1}
+				plan["why"] = "Não há espaço para a porta."
+			elif Registry.solid[world.get_block(q.x, q.y - 1, q.z)] == 0:
+				plan["why"] = "A porta precisa de chão firme."
+			elif _blocked_by_entity(q) or _blocked_by_entity(up):
+				plan["why"] = "Há alguém no caminho."
+			plan["ok"] = plan["why"] == ""
+			return plan
 		"ladder":
 			var dirs := {Vector3i(0, 0, 1): "n", Vector3i(-1, 0, 0): "e", Vector3i(0, 0, -1): "s", Vector3i(1, 0, 0): "w"}
-			if not dirs.has(normal) or Registry.solid[tb] == 0:
+			if not dirs.has(normal):
 				return {}
 			nm = "ladder_" + dirs[normal]
+			if Registry.solid[tb] == 0:
+				plan["why"] = "A escada precisa de uma parede firme."
 		"oak_stairs", "cobblestone_stairs":
 			var d := "n"
 			if absf(look.x) > absf(look.z):
@@ -945,25 +951,50 @@ func _place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
 	var nid := Registry.id_of(nm)
 	if nid <= 0:
 		return {}
+	plan["block"] = nid
+	plan["name"] = nm
+	if plan["why"] == "":
+		var info := Registry.block(nid)
+		# support rules
+		var below := world.get_block(q.x, q.y - 1, q.z)
+		var bname := Registry.block_name(below)
+		if info.has("crop") and bname != "farmland":
+			plan["why"] = "Sementes só crescem em terra arada."
+		elif info.get("sapling", false) and not (bname in ["grass", "dirt", "snowy_grass", "mystic_grass", "farmland", "mud"]):
+			plan["why"] = "Mudas precisam de terra ou grama embaixo."
+		elif info.get("render", "") == "cross" and not info.has("crop") and not info.get("sapling", false) \
+				and (Registry.solid[below] == 0 or Registry.opaque[below] == 0):
+			plan["why"] = "Precisa de um bloco firme embaixo."
+		elif info.get("needs_support", false) and Registry.solid[below] == 0 and not (nm == "torch" and Registry.solid[tb] != 0):
+			plan["why"] = "Precisa de um bloco firme embaixo."
+		elif Registry.solid[nid] != 0 and _blocked_by_entity(q):
+			plan["why"] = "Há alguém no caminho."
+	plan["ok"] = plan["why"] == ""
+	return plan
+
+
+func _place(actor: Node, target: Dictionary, held_id: String) -> Dictionary:
+	var plan := plan_place(actor, target, held_id)
+	if plan.is_empty() or not plan["ok"]:
+		return {}
+	var mode: String = actor.get("mode")
+	var q: Vector3i = plan["pos"]
+	var nid: int = plan["block"]
+	var nm: String = plan["name"]
 	var info := Registry.block(nid)
-	# support rules
-	var below := world.get_block(q.x, q.y - 1, q.z)
-	var bname := Registry.block_name(below)
-	if info.has("crop") and bname != "farmland":
-		return {}
-	if info.get("sapling", false) and not (bname in ["grass", "dirt", "snowy_grass", "mystic_grass", "farmland", "mud"]):
-		return {}
-	if info.get("render", "") == "cross" and not info.has("crop") and not info.get("sapling", false):
-		if Registry.solid[below] == 0 or Registry.opaque[below] == 0:
-			return {}
-	if info.get("needs_support", false) and Registry.solid[below] == 0 and not (nm == "torch" and Registry.solid[tb] != 0):
-		return {}
-	if Registry.solid[nid] != 0 and _blocked_by_entity(q):
-		return {}
+	if plan["upper"] != null:     # door: both halves
+		var up: Vector3i = plan["upper"][0]
+		world.set_block(q.x, q.y, q.z, nid)
+		world.set_block(up.x, up.y, up.z, int(plan["upper"][1]))
+		Audio.play_place("wood", Vector3(q))
+		if actor is Player:
+			progress.on_event("place", nm)
+		return {"ok": true, "consume": 0 if mode == "creative" else 1}
+	var meta_v := -1
 	world.set_block(q.x, q.y, q.z, nid)
 	if Registry.front_tex[nid] >= 0:
-		world.set_block_meta(q, facing)
-		meta_v = facing
+		world.set_block_meta(q, int(plan["facing"]))
+		meta_v = int(plan["facing"])
 	if nm == "chest":
 		world.set_block_entity(q, {"type": "chest", "items": _empty_slots(27)})
 	elif nm == "furnace":

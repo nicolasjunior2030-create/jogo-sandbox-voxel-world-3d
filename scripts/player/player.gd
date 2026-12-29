@@ -35,6 +35,8 @@ var _held_id := "__none__"
 var _hand_mat: ShaderMaterial
 var _hand_block_mat: ShaderMaterial
 var selection: MeshInstance3D
+var preview: PlacePreview          # translucent block where the held item would go
+var place_plan := {}               # what the held item would place on the target
 var _sel_mat: ShaderMaterial
 
 var velocity := Vector3.ZERO
@@ -109,6 +111,9 @@ func _ready() -> void:
 	add_child(camera)
 	_build_hand()
 	_build_selection()
+	preview = PlacePreview.new()
+	preview.name = "PlacePreview"
+	add_child(preview)
 	inventory.changed.connect(_on_inventory_changed)
 	Settings.changed.connect(func(): camera.fov = float(Settings.get_v("fov", 75.0)))
 
@@ -289,6 +294,8 @@ func _process(delta: float) -> void:
 			_movement(dt)
 		_survival(dt)
 		_interaction(dt)
+	elif preview.visible:
+		preview.hide_preview()
 	_animate_hand(dt)
 	input.consume_edges()
 
@@ -732,6 +739,8 @@ func reach() -> float:
 func _interaction(dt: float) -> void:
 	if session.ui_blocking():
 		selection.visible = false
+		preview.hide_preview()
+		place_plan = {}
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - dt)
 	_use_cd = maxf(0.0, _use_cd - dt)
@@ -758,6 +767,17 @@ func _interaction(dt: float) -> void:
 		selection.scale = bx.size
 	else:
 		selection.visible = false
+	# what the held item would place: preview, and the reason when not allowed
+	place_plan = {}
+	if target_entity == null and not target.is_empty() and mode != "spectator":
+		var held := inventory.held_id()
+		var tinfo := Registry.block(int(target["block"]))
+		if not (tinfo.has("interact") and (not sneaking or held == "")):
+			place_plan = session.plan_place(self, target, held)
+	if not place_plan.is_empty() and bool(Settings.get_v("placement_preview", true)):
+		preview.show_plan(place_plan)
+	elif preview.visible:
+		preview.hide_preview()
 	# attack / mining
 	if input.attack_pressed:
 		swing = 0.0
@@ -794,12 +814,17 @@ func _interaction(dt: float) -> void:
 			return
 		bow_charge = 0.0
 	if input.use_pressed or (input.use and _use_cd <= 0.0):
-		_use_cd = 0.25
+		# holding the button keeps placing: faster in creative mode
+		_use_cd = 0.15 if mode == "creative" else 0.25
 		if input.use_pressed:
 			_use_cd = 0.3
 		if target_entity != null and input.use_pressed:
 			session.player_interact_entity(target_entity)
 			swing = 0.0
+		elif not place_plan.is_empty() and not place_plan["ok"]:
+			if input.use_pressed:     # say why once, not at every repeat
+				session.hud.toast(place_plan["why"])
+				Audio.play("error", null, -10.0)
 		elif session.player_use(target, inventory.held_id()):
 			swing = 0.0
 			_place_anim = 1.0

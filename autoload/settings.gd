@@ -18,6 +18,7 @@ var data := {
 	"resolution_scale": 0.85,
 	"clouds": true,
 	"weather_effects": true,
+	"placement_preview": true,
 	"particles": 0.7,
 	"fancy_leaves": true,
 	"fog": true,

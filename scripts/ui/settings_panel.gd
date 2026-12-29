@@ -88,6 +88,7 @@ func _build() -> void:
 	_slider(c, "Opacidade dos botões", "button_opacity", 0.15, 1.0, 0.05)
 	_check(c, "Modo canhoto (inverte os lados)", "left_handed")
 	_check(c, "Pulo automático (toque)", "auto_jump")
+	_check(c, "Prévia do bloco ao construir", "placement_preview")
 	if allow_layout_edit:
 		var eb := UITheme.button("Editar posição dos botões", func(): edit_layout_requested.emit(), 0, 50)
 		c.add_child(eb)
