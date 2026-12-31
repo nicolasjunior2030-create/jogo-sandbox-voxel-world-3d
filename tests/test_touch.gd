@@ -105,22 +105,49 @@ func run(t: SceneTree) -> int:
 	var j0 := Vector2(sz.x * 0.2, sz.y * 0.72)
 	var start := p.position
 	await down(1, j0)
-	await drag(1, j0, j0 + Vector2(0, -70))
+	var jd: float = tc.joy_radius() * 0.875   # most of the way to the rim
+	await drag(1, j0, j0 + Vector2(0, -jd))
 	check(p.input.move.y > 0.6, "dragging the joystick up pushes forward (move %s)" % str(p.input.move))
 	await wait(1.0)
 	var moved := Vector2(p.position.x - start.x, p.position.z - start.z).length()
 	check(moved > 2.0, "player walked %.2f blocks with the joystick" % moved)
-	await up(1, j0 + Vector2(0, -70))
+	await up(1, j0 + Vector2(0, -jd))
 	check(p.input.move == Vector2.ZERO, "releasing the joystick stops")
 
 	print("-- camera drag")
 	var l0 := Vector2(sz.x * 0.62, sz.y * 0.35)
 	var yaw0 := p.yaw
 	await down(2, l0)
-	await drag(2, l0, l0 + Vector2(120, 0))
-	await up(2, l0 + Vector2(120, 0))
+	var cam := minf(sz.x, sz.y) / 6.0   # 1/6 of the shorter side of the screen
+	await drag(2, l0, l0 + Vector2(cam, 0))
+	await up(2, l0 + Vector2(cam, 0))
 	await frames(3)
 	check(absf(angle_difference(yaw0, p.yaw)) > deg_to_rad(10.0), "dragging on the right turns the camera (%.1f°)" % rad_to_deg(angle_difference(yaw0, p.yaw)))
+	var want := 120.0 * Settings.TOUCH_SENSITIVITY
+	check(absf(absf(rad_to_deg(angle_difference(yaw0, p.yaw))) - want) < 1.5,
+		"a drag of 1/6 of the shorter side of the screen turns about %.0f° (was 42° before)" % want)
+
+	print("-- the same finger movement in any orientation")
+	var land := tc.size
+	var short_l := minf(land.x, land.y)
+	var land_turn: Vector2 = tc.look_degrees(Vector2(0, short_l / 6.0))
+	var land_joy: float = tc.joy_radius() / short_l
+	tc.size = Vector2(short_l * 16.0 / 9.0, short_l) if land.x < land.y else Vector2(land.y, land.y * 16.0 / 9.0)
+	var short_p := minf(tc.size.x, tc.size.y)
+	var port_turn: Vector2 = tc.look_degrees(Vector2(0, short_p / 6.0))
+	check(absf(port_turn.y - land_turn.y) < 0.01 and absf(tc.joy_radius() / short_p - land_joy) < 0.0001,
+		"phone standing up: same turn (%.1f° vs %.1f°) and same joystick size for the same finger distance" % [port_turn.y, land_turn.y])
+	tc.size = land
+
+	print("-- joystick dead zone")
+	await down(1, j0)
+	await drag(1, j0, j0 + Vector2(9, 0), 2)
+	check(p.input.move == Vector2.ZERO, "a thumb resting with a small wobble does not move the player")
+	await drag(1, j0 + Vector2(9, 0), j0 + Vector2(tc.joy_radius(), 0), 3)
+	check(absf(p.input.move.length() - 1.0) < 0.01 and p.input.move.x > 0.99, "the rim of the joystick is full speed to the side (%s)" % str(p.input.move))
+	await up(1, j0 + Vector2(tc.joy_radius(), 0))
+	check(p.input.move == Vector2.ZERO, "releasing the joystick stops")
+	check(TouchControls.joystick_move(Vector2(0.5, 0)).x < 0.5, "half way is a little slower than half speed (%.2f)" % TouchControls.joystick_move(Vector2(0.5, 0)).x)
 
 	print("-- tap to place, hold to mine")
 	p.yaw = 0.0

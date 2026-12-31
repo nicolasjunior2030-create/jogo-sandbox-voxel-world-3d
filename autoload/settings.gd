@@ -22,6 +22,11 @@ const PRESETS := {
 	"high": {"render_distance": 9, "resolution_scale": 1.0, "clouds": true, "particles": 1.0, "fancy_leaves": true, "fog": true, "max_entities": 48, "shadows": true},
 }
 
+## Degrees the camera turns per base unit of finger travel (landscape). Was
+## 0.35 in settings version 1, which turned about 37° per centimetre.
+const TOUCH_SENSITIVITY := 0.16
+const SETTINGS_VERSION := 2
+
 var data := {
 	"graphics_preset": "medium",
 	"render_distance": 6,
@@ -41,7 +46,7 @@ var data := {
 	"view_bobbing": true,
 	"show_fps": false,
 	"sensitivity": 0.25,
-	"touch_sensitivity": 0.35,
+	"touch_sensitivity": TOUCH_SENSITIVITY,
 	"invert_y": false,
 	"button_scale": 1.0,
 	"button_opacity": 0.6,
@@ -61,6 +66,7 @@ var data := {
 	"auto_jump": true,
 	"language": "pt_BR",
 	"battery_saver": false,
+	"settings_version": SETTINGS_VERSION,
 }
 
 var _focused := true
@@ -157,6 +163,12 @@ func load_settings() -> void:
 			var v = cf.get_value("settings", k)
 			if typeof(v) == typeof(data[k]) or (typeof(data[k]) == TYPE_FLOAT and typeof(v) == TYPE_INT):
 				data[k] = v
+	if int(cf.get_value("settings", "settings_version", 1)) < 2:
+		# version 1 turned the camera far too fast on touch screens: a player
+		# who never moved that slider gets the new default
+		if is_equal_approx(float(data["touch_sensitivity"]), 0.35):
+			data["touch_sensitivity"] = TOUCH_SENSITIVITY
+		data["settings_version"] = SETTINGS_VERSION
 
 
 func save_settings() -> void:

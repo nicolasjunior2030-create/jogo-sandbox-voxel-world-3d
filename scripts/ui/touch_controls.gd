@@ -16,6 +16,12 @@ const DEFAULT_LAYOUT := {
 	"use": [0.9, 0.56], "inventory": [0.75, 0.945], "drop": [0.25, 0.945], "chat": [0.05, 0.09], "pause": [0.95, 0.09],
 }
 const RADIUS := {"jump": 54.0, "sneak": 42.0, "sprint": 38.0, "attack": 44.0, "use": 44.0, "inventory": 30.0, "drop": 28.0, "chat": 28.0, "pause": 28.0}
+## Joystick radius in base units for a 720-unit short side (about 1.1 cm on a
+## phone), and the share of it a resting thumb may wobble without moving.
+const JOY_RADIUS := 120.0
+const JOY_DEAD := 0.12
+## The shorter side of the screen in base units when lying down (landscape).
+const SHORT_SIDE := 720.0
 const LABELS := {"jump": "Pular", "sneak": "Agachar", "sprint": "Correr", "attack": "Quebrar", "use": "Usar", "inventory": "", "drop": "", "chat": "", "pause": ""}
 
 var session: Node
@@ -73,6 +79,23 @@ func save_layout() -> void:
 
 func _scale() -> float:
 	return float(Settings.get_v("button_scale", 1.0))
+
+
+## How many base units the finger covers per landscape unit. Distances are
+## measured against the shorter side of the screen, so the same finger
+## movement turns the camera and pushes the joystick the same amount whether
+## the phone is lying down or standing up, at any resolution.
+func _finger_units() -> float:
+	return maxf(1.0, minf(size.x, size.y)) / SHORT_SIDE
+
+
+func joy_radius() -> float:
+	return JOY_RADIUS * _scale() * _finger_units()
+
+
+## Degrees the camera turns for a finger movement of `rel` base units.
+func look_degrees(rel: Vector2) -> Vector2:
+	return rel / _finger_units() * float(Settings.get_v("touch_sensitivity", Settings.TOUCH_SENSITIVITY))
 
 
 func _visible_buttons() -> Array:
@@ -185,21 +208,30 @@ func _touch_move(i: int, p: Vector2, rel: Vector2) -> void:
 	var inp: PlayerInput = session.player.input
 	if i == _joy_touch:
 		_joy_pos = p
-		var r := 90.0 * _scale()
+		var r := joy_radius()
 		var v := (p - _joy_center) / r
 		if v.length() > 1.0:
 			# drag the joystick base along when the finger goes past the rim
 			_joy_center = p - v.normalized() * r
 			v = v.normalized()
-		inp.move = Vector2(v.x, -v.y)
+		inp.move = joystick_move(v)
 		if v.length() > 0.95 and v.y < -0.6:
 			inp.sprint = true
 		queue_redraw()
 	elif i == _look_touch:
-		var s := float(Settings.get_v("touch_sensitivity", 0.35))
-		inp.look += rel * s
-		_look_moved += rel.length()
+		inp.look += look_degrees(rel)
+		_look_moved += rel.length() / _finger_units()
 		_look_last = p
+
+
+## Joystick deflection (screen directions, length up to 1) to walking input:
+## nothing inside the dead zone, then from 0 at its edge to 1 at the rim.
+static func joystick_move(v: Vector2) -> Vector2:
+	var mag := v.length()
+	if mag <= JOY_DEAD:
+		return Vector2.ZERO
+	var out := v / mag * minf(1.0, (mag - JOY_DEAD) / (1.0 - JOY_DEAD))
+	return Vector2(out.x, -out.y)
 
 
 func _touch_up(i: int, p: Vector2) -> void:
@@ -362,7 +394,7 @@ func _draw() -> void:
 		return
 	var op := float(Settings.get_v("button_opacity", 0.6))
 	# joystick
-	var jr := 90.0 * _scale()
+	var jr := joy_radius()
 	if _joy_touch >= 0:
 		draw_circle(_joy_center, jr, Color(1, 1, 1, 0.12 * op * 1.6))
 		draw_arc(_joy_center, jr, 0, TAU, 48, Color(1, 1, 1, 0.45 * op), 3.0, true)

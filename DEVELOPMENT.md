@@ -173,6 +173,10 @@ Antes de mudar qualquer coisa, o projeto foi conferido assim:
   em "pular" para voar.
 - Editor de layout dos botões (arrastar e salvar). Tamanho, opacidade, modo
   canhoto, sensibilidade e inversão de câmera são configuráveis.
+- A câmera e o joystick medem o dedo pelo lado menor da tela, então o mesmo
+  gesto dá o mesmo resultado com o celular deitado ou em pé e em qualquer
+  resolução. Arrastar 1/6 do lado menor gira cerca de 19°. O joystick tem
+  cerca de 1,1 cm de raio e ignora tremidas de até 12 % do raio.
 - Teclado e mouse, com suporte a controle (gamepad) no mapa de entradas.
 
 ### Inventário e crafting
@@ -307,9 +311,9 @@ Resultados da última rodada completa, depois de todas as mudanças desta fase:
 |---|---|---|
 | `test_compile.gd` | Carrega e compila todos os scripts e shaders | 86 arquivos, 0 falhas |
 | `test_gameplay.gd` | Cria mundo e carrega a cena real. Cobre andar, pular, correr, minerar e coletar, colocar, crafting com e sem bancada, inventário, paleta criativa, pausa, configurações, comer, dano, vaca, zumbi que detecta, persegue e morre, aldeão com trocas, salvar e recarregar (inventário, posição, bloco alterado) e ida e volta às duas dimensões | 46/46 |
-| `test_settings.gd` | Muda cada configuração e confere o efeito (malha de folhas, sombras, FOV, distância, resolução, brilho medido em pixels, FPS, nuvens, névoa, presets, volume, botões de toque, duração do dia), os atalhos F3, F5, E, Esc e T, o botão Voltar do Android e a economia de bateria com FPS medido | 47/47 |
+| `test_settings.gd` | Muda cada configuração e confere o efeito (malha de folhas, sombras, FOV, distância, resolução, brilho medido em pixels, FPS, nuvens, névoa, presets, volume, botões de toque, duração do dia), os atalhos F3, F5, E, Esc e T, o botão Voltar do Android, a economia de bateria com FPS medido e a sensibilidade do toque de arquivos antigos | 50/50 |
 | `test_systems.gd` | Cama, enxada, sementes, farinha de osso, colheita, fornalha, baú, água, água + lava, *spawner*, hostis à noite, reprodução, domesticação, cavalo, arco, altar (exige 8 fragmentos), Golem de Magma, portal e morte/renascimento | 45/45 |
-| `test_touch.gd` | Eventos reais de toque: joystick, câmera, toque rápido, segurar para minerar, todos os botões, hotbar, editor de layout e modo canhoto | 27/27 |
+| `test_touch.gd` | Eventos reais de toque: joystick (com zona morta), câmera (quanto gira por distância do dedo, deitado e em pé), toque rápido, segurar para minerar, todos os botões, hotbar, editor de layout e modo canhoto | 33/33 |
 | `test_weather.gd` | Chuva, neve, tempestade e raios; efeito na luz, no fogo, nas plantações e no som; opção, comando `/clima`, ciclo, salvar e carregar | 60/60 |
 | `test_building.gd` | Prévia, posições inválidas (em vermelho e com motivo), suporte, portas, escadas de mão, degraus e frentes viradas para o jogador, construção rápida | 34/34 |
 | `test_jungle.gd` | Bioma, árvores, cipós e melancias, templo e mina em chunks gerados; cipós e escadas que caem sem apoio, cipós que crescem, muda, melancia e receitas | 51/51 |
@@ -448,6 +452,8 @@ Não estão quebrados, mas ainda **não foram exercitados por teste**:
 | Mensagem de rede malformada gerava erro do motor no registro | Uso de `JSON.parse_string` | Leitura com uma instância de `JSON`, que só devolve vazio |
 | No HTML aberto do disco, o som não iniciava | O navegador recusa *worklets* de áudio em `blob:` numa página `file://` | Nesse caso a página usa URLs `data:` |
 | Teste de reprodução às vezes falhava | Itens deixados no chão por etapas anteriores do teste eram coletados e mudavam a contagem de trigo | O teste remove os itens soltos antes |
+| No celular, a câmera girava demais com um gesto pequeno (relatado ao jogar) | 0,35° por unidade de tela, cerca de 37° por centímetro de dedo, e quase o dobro com o celular em pé, porque a distância era medida pela largura da tela | Sensibilidade padrão 0,16 medida pelo lado menor da tela (cerca de 17° por centímetro); quem nunca mexeu no ajuste recebe o valor novo |
+| Joystick muito sensível | Raio de menos de 1 cm e nenhuma zona morta | Raio de cerca de 1,1 cm, zona morta de 12 % e o mesmo tamanho deitado ou em pé |
 | Runner reportava 0 falhas em testes abortados | Não havia sinal de término | Flag `finished` |
 | Inferência de tipo em `Variant` gerava erros | Uso de `:=` com valores dinâmicos | Tipos explícitos |
 

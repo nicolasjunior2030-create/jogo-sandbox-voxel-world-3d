@@ -33,7 +33,8 @@ comandos de "Exportar", abaixo, e ficam em `build/`, que não vai para o git.
 - O botão Voltar do Android fecha a tela aberta ou abre a pausa.
 - Na pausa, em Configurações → Controles, dá para mudar tamanho, opacidade,
   modo canhoto, sensibilidade, inversão, a prévia do bloco e a posição dos
-  botões.
+  botões. Se a câmera ainda girar demais ou de menos, mude "Sensibilidade do
+  toque" (padrão 0,16).
 
 **Teclado e mouse**
 

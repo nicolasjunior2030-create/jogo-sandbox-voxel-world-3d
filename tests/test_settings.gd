@@ -261,6 +261,21 @@ func run(t: SceneTree) -> int:
 	await tap(KEY_ESCAPE)
 	check(not s.ui.chat_open, "Esc closes the chat")
 
+	print("-- touch sensitivity of older settings files")
+	var data_before: Dictionary = Settings.data.duplicate(true)
+	for case in [[1, 0.35, Settings.TOUCH_SENSITIVITY, "an old file with the old default gets the new one"],
+			[1, 0.5, 0.5, "an old file with a value the player chose keeps it"],
+			[2, 0.35, 0.35, "a current file keeps 0.35 if the player chose it"]]:
+		var cf := ConfigFile.new()
+		cf.set_value("settings", "touch_sensitivity", case[1])
+		if case[0] >= 2:
+			cf.set_value("settings", "settings_version", case[0])
+		cf.save(Settings.PATH)
+		Settings.load_settings()
+		check(is_equal_approx(float(Settings.data["touch_sensitivity"]), case[2]) and int(Settings.data["settings_version"]) == Settings.SETTINGS_VERSION,
+			"%s (%.2f)" % [case[3], float(Settings.data["touch_sensitivity"])])
+		Settings.data = data_before.duplicate(true)
+
 	if saved_cfg.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
 	else:
